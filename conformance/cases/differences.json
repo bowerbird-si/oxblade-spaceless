@@ -1,0 +1,123 @@
+{
+ "cases": [
+  {
+   "id": "unclosed-at-end",
+   "template": "A\n@spaceless\n<div> </div>\n"
+  },
+  {
+   "id": "unclosed-with-text-after",
+   "template": "A\n@spaceless\n<div> </div>\nB\n"
+  },
+  {
+   "id": "nested-unclosed-inner",
+   "template": "@spaceless\n@spaceless\n<div> </div>\n@endspaceless\n"
+  },
+  {
+   "id": "unopened-with-text-around",
+   "template": "A\n@endspaceless\nB\n"
+  },
+  {
+   "id": "unopened-alone",
+   "template": "@endspaceless\n"
+  },
+  {
+   "id": "opened-and-closed-in-separate-branches",
+   "template": "A @if(true) @spaceless @endif <b>x</b> <i>y</i> @if(true) @endspaceless @endif Z"
+  },
+  {
+   "id": "closed-in-the-else-branch",
+   "template": "@if (true) @spaceless @else @endspaceless @endif"
+  },
+  {
+   "id": "opened-and-closed-in-included-views",
+   "template": "@include('start')\n@include('end')\n",
+   "views": {
+    "start": {
+     "php": "@spaceless\n<div>",
+     "rust": "@spaceless\n<div>"
+    },
+    "end": {
+     "php": "</div>\n@endspaceless",
+     "rust": "</div>\n@endspaceless"
+    }
+   }
+  },
+  {
+   "id": "break-inside",
+   "template": "@foreach ([1] as $item) before @spaceless <b>x</b> <i>y</i> @break @endspaceless @endforeach after",
+   "rust": "@foreach (item in [1]) before @spaceless <b>x</b> <i>y</i> @break @endspaceless @endforeach after"
+  },
+  {
+   "id": "continue-inside",
+   "template": "@foreach ([1, 2] as $item) @spaceless <b>{{ $item }}</b> <i>y</i> @continue @endspaceless @endforeach after",
+   "rust": "@foreach (item in [1, 2]) @spaceless <b>{{ item }}</b> <i>y</i> @continue @endspaceless @endforeach after"
+  },
+  {
+   "id": "closer-with-arguments",
+   "template": "@spaceless\n<div> </div>\n@endspaceless(1, 2)\n"
+  },
+  {
+   "id": "closer-with-space-then-arguments",
+   "template": "@spaceless\n<div> </div>\n@endspaceless (1)\n"
+  },
+  {
+   "id": "opener-argument-the-parser-rejects",
+   "template": "@spaceless(1 +)\n<div> </div>\n@endspaceless\n"
+  },
+  {
+   "id": "opener-argument-php-variable",
+   "template": "@spaceless($x)\n<div> </div>\n@endspaceless\n"
+  },
+  {
+   "id": "closer-empty-parentheses",
+   "template": "@spaceless\n<div> </div>\n@endspaceless()\n"
+  },
+  {
+   "id": "opener-argument-divides-by-zero",
+   "template": "A @spaceless(1 / 0)<b>x</b> <i>y</i>@endspaceless Z"
+  },
+  {
+   "id": "opener-argument-missing-variable",
+   "template": "A @spaceless($missing)<b>x</b> <i>y</i>@endspaceless Z",
+   "rust": "A @spaceless(missing)<b>x</b> <i>y</i>@endspaceless Z"
+  },
+  {
+   "id": "crosses-a-push",
+   "template": "A @spaceless <b>x</b> @push('s') <i>y</i> <u>u</u> @endspaceless <b>z</b> @endpush [@stack('s')] Z"
+  },
+  {
+   "id": "crosses-a-section",
+   "template": "@spaceless @section('s')<div> </div>@endspaceless @endsection [@yield('s')]"
+  },
+  {
+   "id": "opened-in-a-loop-closed-after",
+   "template": "A @foreach ([1] as $i) @spaceless @endforeach <b>x</b> <i>y</i> @endspaceless Z",
+   "rust": "A @foreach (i in [1]) @spaceless @endforeach <b>x</b> <i>y</i> @endspaceless Z"
+  },
+  {
+   "id": "opened-in-each-branch-closed-after",
+   "template": "A @if(true) @spaceless @else @spaceless @endif <b>x</b> <i>y</i> @endspaceless Z",
+   "rust": "A @if (true) @spaceless @else @spaceless @endif <b>x</b> <i>y</i> @endspaceless Z"
+  },
+  {
+   "id": "binding-made-inside-the-block",
+   "template": "@spaceless @php($msg = 'new') <b>x</b> @endspaceless [{{ $msg }}]",
+   "rust": "@spaceless @let(msg = 'new') <b>x</b> @endspaceless [{{ msg }}]"
+  },
+  {
+   "id": "directive-text-inside-an-echo",
+   "template": "@spaceless\n<div>{{ '@endspaceless' }} </div>\n@endspaceless\n",
+   "php_throws": "ParseError"
+  },
+  {
+   "id": "parent-inside-the-block",
+   "template": "@extends('layout')\n@section('content')\nA @spaceless <b>x</b> @parent <i>y</i> @endspaceless Z\n@endsection\n",
+   "views": {
+    "layout": {
+     "php": "@section('content')<u>BASE</u>@show",
+     "rust": "@section('content')<u>BASE</u>@show"
+    }
+   }
+  }
+ ]
+}

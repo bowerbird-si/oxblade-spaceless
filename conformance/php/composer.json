@@ -5,9 +5,15 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "hedronium/spaceless-blade": "v3.0.0"
+        "hedronium/spaceless-blade": "v3.0.0",
+        "laravel/framework": "13.45.0"
     },
     "config": {
         "sort-packages": true
+    },
+    "autoload": {
+        "psr-4": {
+            "OxbladeSpacelessOracle\\": "app/"
+        }
     }
 }

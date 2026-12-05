@@ -1,0 +1,72 @@
+{
+ "cases": [
+  {
+   "id": "between-tags-space",
+   "template": "@spaceless\n<div> <span>x</span></div>\n@endspaceless\n"
+  },
+  {
+   "id": "between-tags-newline",
+   "template": "@spaceless\n<div>\n<span>x</span></div>\n@endspaceless\n"
+  },
+  {
+   "id": "between-tags-crlf",
+   "template": "@spaceless\n<div>\r\n<span>x</span></div>\n@endspaceless\n"
+  },
+  {
+   "id": "between-tags-carriage-return",
+   "template": "@spaceless\n<div>\r<span>x</span></div>\n@endspaceless\n"
+  },
+  {
+   "id": "between-tags-tab",
+   "template": "@spaceless\n<div>\t<span>x</span></div>\n@endspaceless\n"
+  },
+  {
+   "id": "between-tags-form-feed",
+   "template": "@spaceless\n<div>\f<span>x</span></div>\n@endspaceless\n"
+  },
+  {
+   "id": "between-tags-vertical-tab",
+   "template": "@spaceless\n<div>\u000b<span>x</span></div>\n@endspaceless\n"
+  },
+  {
+   "id": "between-tags-mixed-run",
+   "template": "@spaceless\n<div> \t\r\n\f\u000b<span>x</span></div>\n@endspaceless\n"
+  },
+  {
+   "id": "between-tags-hundred-spaces",
+   "template": "@spaceless\n<div>                                                                                                    <span>x</span></div>\n@endspaceless\n"
+  },
+  {
+   "id": "no-break-space-entity-stays",
+   "template": "@spaceless\n<span>a</span>&nbsp;<span>b</span>\n@endspaceless\n"
+  },
+  {
+   "id": "no-break-space-character-stays",
+   "template": "@spaceless\n<div> </div>\n@endspaceless\n"
+  },
+  {
+   "id": "no-break-space-between-tags-stays",
+   "template": "@spaceless\n<span>a</span> <span>b</span>\n@endspaceless\n"
+  },
+  {
+   "id": "unicode-line-separator-stays",
+   "template": "@spaceless\n<div> </div>\n@endspaceless\n"
+  },
+  {
+   "id": "ideographic-space-stays",
+   "template": "@spaceless\n<div>　</div>\n@endspaceless\n"
+  },
+  {
+   "id": "zero-width-space-stays",
+   "template": "@spaceless\n<div>​</div>\n@endspaceless\n"
+  },
+  {
+   "id": "two-candidates",
+   "template": "@spaceless\n<div> > <span>x</span></div>\n@endspaceless\n"
+  },
+  {
+   "id": "alternating-candidates",
+   "template": "@spaceless\n<div> <span> > <i>y</i></div>\n@endspaceless\n"
+  }
+ ]
+}

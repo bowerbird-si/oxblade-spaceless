@@ -1,0 +1,96 @@
+{
+ "cases": [
+  {
+   "id": "readme-example",
+   "template": "@spaceless\n    <div>\n        <strong>foo</strong>\n    </div>\n@endspaceless\n"
+  },
+  {
+   "id": "same-line",
+   "template": "<p>@spaceless <b>a</b> <i>b</i> @endspaceless</p>"
+  },
+  {
+   "id": "text-around",
+   "template": "A\n@spaceless\n<ul>\n<li>a</li>\n<li>b</li>\n</ul>\n@endspaceless\nB\n"
+  },
+  {
+   "id": "whitespace-only-body",
+   "template": "x\n@spaceless\n   \n@endspaceless\ny"
+  },
+  {
+   "id": "empty-block",
+   "template": "x\n@spaceless\n@endspaceless\ny"
+  },
+  {
+   "id": "empty-block-blank-line",
+   "template": "x\n@spaceless\n\n@endspaceless\ny"
+  },
+  {
+   "id": "block-at-end-of-file",
+   "template": "x\n@spaceless\n<div> </div>\n@endspaceless"
+  },
+  {
+   "id": "nested-two-levels",
+   "template": "@spaceless\n<div>\n@spaceless\n<span>a</span>\n@endspaceless\n</div>\n@endspaceless\n"
+  },
+  {
+   "id": "nested-three-levels",
+   "template": "@spaceless\n<a>\n@spaceless\n<b>\n@spaceless\n<c>x</c>\n@endspaceless\n</b>\n@endspaceless\n</a>\n@endspaceless\n"
+  },
+  {
+   "id": "nested-with-text-between",
+   "template": "@spaceless\n<div>\n@spaceless\n<b>1</b>\n@endspaceless\n and\n@spaceless\n<i>2</i>\n@endspaceless\n</div>\n@endspaceless\n"
+  },
+  {
+   "id": "pre-single-line",
+   "template": "@spaceless\n<pre>  <b>a</b>   <i>b</i>  </pre>\n@endspaceless\n"
+  },
+  {
+   "id": "pre-several-lines",
+   "template": "@spaceless\n<pre>\nline 1\n  <span>indented</span>\nline 3\n</pre>\n@endspaceless\n"
+  },
+  {
+   "id": "textarea-content",
+   "template": "@spaceless\n<textarea>\n  <b>a</b>\n</textarea>\n@endspaceless\n"
+  },
+  {
+   "id": "script-template-literal",
+   "template": "@spaceless\n<script>\n  const html = `</b>\n    <i>x</i>`;\n</script>\n@endspaceless\n"
+  },
+  {
+   "id": "inline-spans-lose-their-space",
+   "template": "@spaceless\n<p><span>a</span> <span>b</span></p>\n@endspaceless\n"
+  },
+  {
+   "id": "inline-links-on-several-lines",
+   "template": "@spaceless\n<a href=\"/\">Home</a>\n    <a href=\"/about\">About</a>\n@endspaceless\n"
+  },
+  {
+   "id": "html-comment",
+   "template": "@spaceless\n<!-- c --> <b>a</b>\n@endspaceless\n"
+  },
+  {
+   "id": "text-that-looks-like-markup",
+   "template": "@spaceless\n<div>5 > 3 and 2 < 4</div>\n<p>a >\n b</p>\n@endspaceless\n"
+  },
+  {
+   "id": "doctype-head-and-body",
+   "template": "@spaceless\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<title>T</title>\n</head>\n<body>\n<p>Hi</p>\n</body>\n</html>\n@endspaceless\n"
+  },
+  {
+   "id": "self-closing-tags",
+   "template": "@spaceless\n<img src=\"a.png\" />\n   <br/>\n\t<hr />\n@endspaceless\n"
+  },
+  {
+   "id": "no-adjacent-tags",
+   "template": "@spaceless\n<div>\n  text\n</div>\n  trailing\n@endspaceless\n"
+  },
+  {
+   "id": "indented-first-line",
+   "template": "@spaceless\n  <div>\n</div>\n@endspaceless\n"
+  },
+  {
+   "id": "glued-to-text",
+   "template": "a @spaceless <b> </b> @endspaceless b"
+  }
+ ]
+}

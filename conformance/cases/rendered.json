@@ -1,0 +1,155 @@
+{
+ "cases": [
+  {
+   "id": "escaped-echo-literals",
+   "template": "@spaceless\n<div>{{ '>' }} {{ '<' }} x</div>\n@endspaceless\n"
+  },
+  {
+   "id": "escaped-echo-values",
+   "template": "@spaceless\n<div>{{ $gt }} {{ $lt }}</div>\n@endspaceless\n",
+   "rust": "@spaceless\n<div>{{ gt }} {{ lt }}</div>\n@endspaceless\n",
+   "data": {
+    "gt": ">",
+    "lt": "<"
+   }
+  },
+  {
+   "id": "raw-echo-literals",
+   "template": "@spaceless\n<div>{!! '>' !!}&nbsp;{!! '<' !!}</div>\n@endspaceless\n",
+   "rust": "@spaceless\n<div>{!! gt !!}&nbsp;{!! lt !!}</div>\n@endspaceless\n",
+   "data": {
+    "gt": ">",
+    "lt": "<"
+   },
+   "html_data": [
+    "gt",
+    "lt"
+   ]
+  },
+  {
+   "id": "raw-echo-with-tags",
+   "template": "@spaceless\n<div>{!! $html !!}</div>\n@endspaceless\n",
+   "rust": "@spaceless\n<div>{!! html !!}</div>\n@endspaceless\n",
+   "data": {
+    "html": "<b>a</b> <i>b</i>"
+   },
+   "html_data": [
+    "html"
+   ]
+  },
+  {
+   "id": "include-inside",
+   "template": "@spaceless\n@include('partial')\n@endspaceless\n",
+   "views": {
+    "partial": {
+     "php": "  <p>a</p>  <p>b</p>  ",
+     "rust": "  <p>a</p>  <p>b</p>  "
+    }
+   }
+  },
+  {
+   "id": "loop-inside",
+   "template": "@spaceless\n<ul>\n@foreach ($items as $item)\n<li>{{ $item }}</li>\n@endforeach\n</ul>\n@endspaceless\n",
+   "rust": "@spaceless\n<ul>\n@foreach (item in items)\n<li>{{ item }}</li>\n@endforeach\n</ul>\n@endspaceless\n",
+   "data": {
+    "items": [
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "id": "component-inside",
+   "template": "@spaceless\n<x-card>a</x-card> <x-card>b</x-card>\n@endspaceless\n",
+   "views": {
+    "components.card": {
+     "php": "<div>{{ $slot }}</div>",
+     "rust": "<div>{{ slot }}</div>"
+    }
+   }
+  },
+  {
+   "id": "named-slot-of-enclosing-component-inside",
+   "template": "<x-shell>A @spaceless <x-slot:heading>HEADING</x-slot:heading> <b>x</b> <i>y</i> @endspaceless Z</x-shell>",
+   "views": {
+    "components.shell": {
+     "php": "[{{ $heading }}|{!! $slot !!}]",
+     "rust": "[{{ heading }}|{!! slot !!}]"
+    }
+   }
+  },
+  {
+   "id": "component-view-wraps-its-slot",
+   "template": "<x-shell><b>x</b> <i>y</i></x-shell>",
+   "views": {
+    "components.shell": {
+     "php": "A @spaceless {!! $slot !!} @endspaceless Z",
+     "rust": "A @spaceless {!! slot !!} @endspaceless Z"
+    }
+   }
+  },
+  {
+   "id": "push-inside-leaves-the-block",
+   "template": "@spaceless\n@push('s')<li>x</li>@endpush\n@endspaceless\n@stack('s')"
+  },
+  {
+   "id": "stack-inside-is-collapsed",
+   "template": "@spaceless\n@push('s')\n<li>x</li>\n@endpush\n<ul>\n@stack('s')\n</ul>\n@endspaceless\n"
+  },
+  {
+   "id": "once-inside",
+   "template": "@spaceless\n@once\n<div> </div>\n@endonce\n@once\n<span> </span>\n@endonce\n@endspaceless\n"
+  },
+  {
+   "id": "section-inside-is-captured",
+   "template": "@spaceless\n@section('s')\n<div> </div>\n@endsection\n@endspaceless\n@yield('s')"
+  },
+  {
+   "id": "show-inside-is-collapsed",
+   "template": "@spaceless\n@section('s')\n<div> </div>\n@show\n@endspaceless\n"
+  },
+  {
+   "id": "if-inside",
+   "template": "@spaceless\n@if (true) <div> </div> @endif\n@endspaceless\n"
+  },
+  {
+   "id": "else-branch-inside",
+   "template": "@spaceless\n@if (false) <a> </a> @else <b> </b> @endif\n@endspaceless\n"
+  },
+  {
+   "id": "layout-around-the-block",
+   "template": "@extends('layout')\n@section('content')\n@spaceless\n<p> </p>\n@endspaceless\n@endsection\n",
+   "views": {
+    "layout": {
+     "php": "<main>@yield('content')</main>\n",
+     "rust": "<main>@yield('content')</main>\n"
+    }
+   }
+  },
+  {
+   "id": "variable-named-component",
+   "template": "@php $component = 'c'; @endphp\n@spaceless {{ $component }} <b> </b>@endspaceless\n",
+   "rust": "@let(component = 'c')\n@spaceless {{ component }} <b> </b>@endspaceless\n"
+  },
+  {
+   "id": "section-with-parent-inside-the-block",
+   "template": "@extends('layout')\n@section('content')\n@spaceless\n@section('s')\n<div> </div>\n@parent\n@endsection\n@endspaceless\n@endsection\n",
+   "views": {
+    "layout": {
+     "php": "[@section('s')BASE @show]@yield('content')",
+     "rust": "[@section('s')BASE @show]@yield('content')"
+    }
+   }
+  },
+  {
+   "id": "parent-outside-the-block",
+   "template": "@extends('layout')\n@section('content')\nA @spaceless <b>x</b> <i>y</i> @endspaceless Z @parent\n@endsection\n",
+   "views": {
+    "layout": {
+     "php": "@section('content')<u>BASE</u>@show",
+     "rust": "@section('content')<u>BASE</u>@show"
+    }
+   }
+  }
+ ]
+}

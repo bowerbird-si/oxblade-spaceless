@@ -16,6 +16,7 @@ php = "8.4"
 
 [environment.packages]
 "hedronium/spaceless-blade" = "v3.0.0"
+"laravel/framework" = "v13.45.0"
 
 [regenerate]
 setup = "install-php-extensions @composer >/dev/null"
@@ -23,19 +24,260 @@ command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 0
+count = 105
 source = "self"
 
 [parity]
 level = "partial"
 verified = 2026-12-05
 
-# One row per upstream ability, all `planned` at first. Mark at least one row core = true.
-# A covered ability names specific tests or cases, for example:
-# tests = ["tests/limit.rs::multibyte_ellipsis", "conformance/cases/str.json#limit-multibyte"]
-# See the php-parity skill.
+# One row per upstream ability. Every row names the tests and cases that prove it; a row is `planned`
+# until those tests exist. A `diverged` row has a reason that the README's "Differences from PHP" lists.
+
 [[ability]]
-id = "example"
-upstream = "Replace with the first ability of hedronium/spaceless-blade"
+id = "spaceless-block"
+upstream = "@spaceless followed by @endspaceless: whitespace between > and < is removed"
 status = "planned"
 core = true
+tests = [
+  "crates/oxblade-spaceless/tests/conformance.rs::block_matches_php",
+  "conformance/cases/block.json#readme-example",
+  "conformance/cases/block.json#same-line",
+  "conformance/cases/block.json#block-at-end-of-file",
+]
+
+[[ability]]
+id = "spaceless-nested"
+upstream = "Blocks nested in each other (nested output buffers)"
+status = "planned"
+core = true
+tests = [
+  "crates/oxblade-spaceless/tests/conformance.rs::block_matches_php",
+  "conformance/cases/block.json#nested-three-levels",
+  "conformance/cases/block.json#nested-with-text-between",
+]
+
+[[ability]]
+id = "spaceless-literal-content"
+upstream = "The regex is applied to rendered HTML without regard for <pre>, <textarea>, <script> or inline elements"
+status = "planned"
+core = true
+tests = [
+  "crates/oxblade-spaceless/tests/conformance.rs::block_matches_php",
+  "conformance/cases/block.json#pre-several-lines",
+  "conformance/cases/block.json#script-template-literal",
+]
+
+[[ability]]
+id = "spaceless-whitespace"
+upstream = "The replacement @endspaceless applies between a > and a <: exactly the six whitespace bytes 0x09 to 0x0D and 0x20"
+status = "planned"
+core = false
+tests = [
+  "crates/oxblade-spaceless/tests/conformance.rs::whitespace_matches_php",
+  "conformance/cases/whitespace.json#between-tags-vertical-tab",
+  "conformance/cases/whitespace.json#no-break-space-character-stays",
+  "conformance/cases/whitespace.json#two-candidates",
+]
+
+[[ability]]
+id = "spaceless-rendered-content"
+upstream = "Echoes, includes, components, slots, stacks, @once, sections and control structures inside the block"
+status = "planned"
+core = true
+tests = [
+  "crates/oxblade-spaceless/tests/conformance.rs::rendered_matches_php",
+  "conformance/cases/rendered.json#named-slot-of-enclosing-component-inside",
+  "conformance/cases/rendered.json#section-with-parent-inside-the-block",
+  "conformance/cases/rendered.json#stack-inside-is-collapsed",
+]
+
+[[ability]]
+id = "directive-newlines"
+upstream = "Both directives compile to a whole PHP tag and drop the newline after it"
+status = "planned"
+core = true
+tests = [
+  "crates/oxblade-spaceless/tests/conformance.rs::directives_matches_php",
+  "conformance/cases/directives.json#crlf-after-both-directives",
+  "conformance/cases/directives.json#spaces-then-newline-after-closer",
+]
+
+[[ability]]
+id = "directive-opener-arguments"
+upstream = "@spaceless($expression): arguments that parse, check and evaluate are ignored"
+status = "planned"
+core = false
+tests = [
+  "crates/oxblade-spaceless/tests/conformance.rs::directives_matches_php",
+  "conformance/cases/directives.json#opener-argument-string",
+  "conformance/cases/directives.json#opener-two-arguments",
+]
+
+[[ability]]
+id = "directive-syntax"
+upstream = "How Blade recognises the two directive names"
+status = "planned"
+core = false
+tests = [
+  "crates/oxblade-spaceless/tests/conformance.rs::directives_matches_php",
+  "conformance/cases/directives.json#escaped-with-two-at-signs",
+  "conformance/cases/directives.json#inside-verbatim",
+]
+
+[[ability]]
+id = "provider-registration"
+upstream = "SpacelessBladeProvider::boot() registers both directives"
+status = "planned"
+core = true
+tests = [
+  "crates/oxblade-spaceless/tests/laravel.rs::provider_registers_the_directives",
+  "crates/oxblade-spaceless/tests/laravel.rs::registration_conflict_fails_boot",
+]
+
+[[ability]]
+id = "package-discovery"
+upstream = "extra.laravel.providers: Laravel discovers and boots the provider"
+status = "planned"
+core = true
+reason = "Laravel for Rust has no package discovery. The application adds SpacelessServiceProvider to its providers itself."
+tests = [
+  "crates/oxblade-spaceless/tests/laravel.rs::nothing_is_registered_without_the_provider",
+]
+
+[[ability]]
+id = "spaceless-unclosed"
+upstream = "@spaceless without @endspaceless, or with a closer that never runs"
+status = "planned"
+core = false
+reason = "PHP returns the block uncollapsed, loses what was rendered before it and leaves an output buffer open. Here it is a template error."
+tests = [
+  "crates/oxblade-spaceless/tests/conformance.rs::unclosed_block_is_a_template_error",
+  "conformance/cases/differences.json#unclosed-at-end",
+  "conformance/cases/differences.json#closed-in-the-else-branch",
+]
+
+[[ability]]
+id = "endspaceless-unopened"
+upstream = "@endspaceless without @spaceless"
+status = "planned"
+core = false
+reason = "PHP closes the view's own buffer and loses the rest of the view. Here it is a template error at the closer."
+tests = [
+  "crates/oxblade-spaceless/tests/conformance.rs::unopened_closer_is_a_template_error",
+  "conformance/cases/differences.json#unopened-with-text-around",
+]
+
+[[ability]]
+id = "block-across-control-flow"
+upstream = "A block opened in one branch or loop iteration and closed outside it"
+status = "planned"
+core = false
+reason = "PHP pairs the buffers at runtime. oxblade pairs the directive where it is written, so this is a template error at the boundary."
+tests = [
+  "crates/oxblade-spaceless/tests/conformance.rs::block_across_control_flow_is_a_template_error",
+  "conformance/cases/differences.json#opened-and-closed-in-separate-branches",
+  "conformance/cases/differences.json#opened-in-a-loop-closed-after",
+]
+
+[[ability]]
+id = "block-across-views"
+upstream = "A block opened in one view and closed in another included view"
+status = "planned"
+core = false
+reason = "PHP pairs the buffers at runtime. A block must open and close in one template."
+tests = [
+  "crates/oxblade-spaceless/tests/conformance.rs::block_across_views_is_a_template_error",
+  "conformance/cases/differences.json#opened-and-closed-in-included-views",
+]
+
+[[ability]]
+id = "block-crosses-another-capture"
+upstream = "A block that opens before a @push or a section and closes inside it"
+status = "planned"
+core = false
+reason = "PHP pairs the buffers at runtime. oxblade requires each block to close inside the capture it opened in."
+tests = [
+  "crates/oxblade-spaceless/tests/conformance.rs::block_crossing_another_capture_is_a_template_error",
+  "conformance/cases/differences.json#crosses-a-push",
+  "conformance/cases/differences.json#crosses-a-section",
+]
+
+[[ability]]
+id = "block-exited-early"
+upstream = "@break or @continue inside a block"
+status = "planned"
+core = false
+reason = "The directive is applied to the part of the body rendered before @break or @continue, then the loop exits or advances. PHP leaves a buffer open."
+tests = [
+  "crates/oxblade-spaceless/tests/conformance.rs::break_and_continue_forward_the_partial_body",
+  "conformance/cases/differences.json#break-inside",
+  "conformance/cases/differences.json#continue-inside",
+]
+
+[[ability]]
+id = "directive-closer-arguments"
+upstream = "@endspaceless($expression): arguments on the closer are ignored"
+status = "planned"
+core = false
+reason = "The closer takes no argument, not even empty parentheses: a template error at the parentheses. PHP ignores them."
+tests = [
+  "crates/oxblade-spaceless/tests/conformance.rs::closer_arguments_are_rejected",
+  "conformance/cases/differences.json#closer-with-arguments",
+  "conformance/cases/differences.json#closer-empty-parentheses",
+]
+
+[[ability]]
+id = "directive-opener-arguments-unparsable"
+upstream = "@spaceless(1 +), @spaceless($x): arguments that do not parse as Rust"
+status = "planned"
+core = false
+reason = "oxblade parses every directive's arguments, so these are template errors at the argument. PHP discards the expression."
+tests = [
+  "crates/oxblade-spaceless/tests/conformance.rs::unparsable_opener_arguments_are_rejected",
+  "conformance/cases/differences.json#opener-argument-the-parser-rejects",
+]
+
+[[ability]]
+id = "directive-opener-arguments-fail-to-check-or-evaluate"
+upstream = "@spaceless(1 / 0), @spaceless($missing): PHP never evaluates the expression"
+status = "planned"
+core = false
+reason = "oxblade evaluates the opener's arguments and the checker checks them, so both fail here. PHP discards the expression at compile time."
+tests = [
+  "crates/oxblade-spaceless/tests/conformance.rs::opener_arguments_are_checked_and_evaluated",
+  "conformance/cases/differences.json#opener-argument-divides-by-zero",
+]
+
+[[ability]]
+id = "binding-inside-block"
+upstream = "A variable assigned inside the block stays readable after it"
+status = "planned"
+core = false
+reason = "oxblade renders the body of a block in a child scope: a binding made inside with @let ends with the block."
+tests = [
+  "crates/oxblade-spaceless/tests/conformance.rs::binding_made_inside_the_block_ends_with_it",
+  "conformance/cases/differences.json#binding-made-inside-the-block",
+]
+
+[[ability]]
+id = "directive-text-inside-an-echo"
+upstream = "{{ '@endspaceless' }} inside a block"
+status = "planned"
+core = false
+reason = "Blade compiles directives before it evaluates echoes and fails with a parse error. oxblade treats the directive name inside an echo as text."
+tests = [
+  "crates/oxblade-spaceless/tests/conformance.rs::directive_text_inside_an_echo_is_text",
+  "conformance/cases/differences.json#directive-text-inside-an-echo",
+]
+
+[[ability]]
+id = "parent-inside-block"
+upstream = "@parent directly inside a block"
+status = "planned"
+core = false
+reason = "A render error (not supported inside @spaceless): the body is rewritten and oxblade can carry a parent placeholder only through a body forwarded unchanged. PHP keeps it. Inside a section nested in the block it works as in PHP."
+tests = [
+  "crates/oxblade-spaceless/tests/conformance.rs::parent_inside_the_block_is_an_error",
+  "conformance/cases/differences.json#parent-inside-the-block",
+]

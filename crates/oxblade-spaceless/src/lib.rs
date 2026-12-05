@@ -1,5 +1,7 @@
 //! Rust port of hedronium/spaceless-blade: remove whitespace between HTML tags with the @spaceless directive for oxblade.
 //!
+//! Community package, not affiliated with Laravel.
+//!
 //! Upstream: <https://github.com/Hedronium/SpacelessBlade>
 //!
 //! ```

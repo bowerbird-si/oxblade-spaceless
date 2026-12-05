@@ -1,0 +1,88 @@
+{
+ "cases": [
+  {
+   "id": "spaces-then-newline-after-opener",
+   "template": "@spaceless  \n<div> \n</div>\n@endspaceless\n"
+  },
+  {
+   "id": "spaces-then-newline-after-closer",
+   "template": "@spaceless\n<div> </div>\n@endspaceless  \nZ"
+  },
+  {
+   "id": "crlf-after-both-directives",
+   "template": "@spaceless\r\n<div>\r\n</div>\r\n@endspaceless\r\nZ"
+  },
+  {
+   "id": "cr-after-both-directives",
+   "template": "@spaceless\r<div>\r</div>\r@endspaceless\rZ"
+  },
+  {
+   "id": "opener-argument-string",
+   "template": "@spaceless('x')\n<div> </div>\n@endspaceless\n"
+  },
+  {
+   "id": "opener-argument-number",
+   "template": "@spaceless(1)\n<div> </div>\n@endspaceless\n"
+  },
+  {
+   "id": "opener-two-arguments",
+   "template": "@spaceless(1, 2)\n<div> </div>\n@endspaceless\n"
+  },
+  {
+   "id": "opener-space-before-parentheses",
+   "template": "@spaceless (1)\n<div> </div>\n@endspaceless\n"
+  },
+  {
+   "id": "opener-argument-expression",
+   "template": "@spaceless(1 + 1)\n<div> </div>\n@endspaceless\n"
+  },
+  {
+   "id": "names-are-case-sensitive",
+   "template": "@Spaceless\n<div> </div>\n@EndSpaceless\n"
+  },
+  {
+   "id": "escaped-with-two-at-signs",
+   "template": "@@spaceless\n<div> </div>\n@@endspaceless\n"
+  },
+  {
+   "id": "at-sign-inside-an-email",
+   "template": "user@spaceless.com\n"
+  },
+  {
+   "id": "longer-name-is-text",
+   "template": "@spacelessfoo\n@endspacelessbar\n"
+  },
+  {
+   "id": "at-sign-after-a-word-character",
+   "template": "a@spaceless\n<div> </div>\nb@endspaceless\n"
+  },
+  {
+   "id": "at-sign-after-a-multibyte-character",
+   "template": "é@spaceless\n<div> </div>\n@endspaceless\n"
+  },
+  {
+   "id": "inside-verbatim",
+   "template": "@verbatim\n@spaceless\n<div> </div>\n@endspaceless\n@endverbatim\n"
+  },
+  {
+   "id": "inside-a-blade-comment",
+   "template": "{{-- @spaceless --}}\n<div> </div>\n{{-- @endspaceless --}}\n"
+  },
+  {
+   "id": "verbatim-inside-the-block",
+   "template": "@spaceless\n@verbatim\n > < \n@endverbatim\n@endspaceless\n"
+  },
+  {
+   "id": "comment-inside-the-block",
+   "template": "@spaceless\n{{-- > < --}}\n<div> </div>\n@endspaceless\n"
+  },
+  {
+   "id": "inside-an-attribute",
+   "template": "<a title=\"@spaceless <b> </b> @endspaceless\">x</a>"
+  },
+  {
+   "id": "inside-a-script-string",
+   "template": "<script>var t = \"@spaceless <b> </b> @endspaceless\";</script>"
+  }
+ ]
+}
