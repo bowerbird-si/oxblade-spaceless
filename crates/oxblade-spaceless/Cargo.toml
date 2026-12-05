@@ -1,0 +1,20 @@
+[package]
+name = "oxblade-spaceless"
+description = "Rust port of hedronium/spaceless-blade: remove whitespace between HTML tags with the @spaceless directive for oxblade."
+documentation = "https://docs.rs/oxblade-spaceless"
+readme = "README.md"
+keywords = ["oxblade-spaceless", "spaceless-blade", "hedronium"]
+categories = ["web-programming"]
+include = ["src/**", "examples/**", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

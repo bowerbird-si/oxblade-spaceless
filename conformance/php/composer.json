@@ -1,0 +1,13 @@
+{
+    "name": "bowerbird-si/oxblade-spaceless-conformance",
+    "description": "The PHP oracle for oxblade-spaceless's conformance fixtures.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "hedronium/spaceless-blade": "v3.0.0"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
