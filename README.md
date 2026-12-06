@@ -1,7 +1,7 @@
 # oxblade-spaceless
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/oxblade-spaceless/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/oxblade-spaceless/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](docs/index.md) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20124%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/rust-secure-code/safety-dance/)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/oxblade-spaceless/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/oxblade-spaceless/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](docs/index.md) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20124%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](crates/oxblade-spaceless/src/lib.rs)
 <!-- /kit:badges -->
 
 Rust port of [`hedronium/spaceless-blade`](https://github.com/Hedronium/SpacelessBlade): the `@spaceless` and `@endspaceless` Blade directives for [oxblade](https://github.com/bowerbird-si/oxblade), the Blade template engine for Laravel for Rust. Everything between the two directives renders first; then every `>` followed by whitespace and a `<` loses that whitespace, so `>` whitespace `<` becomes `><`. It is for templates that move from Laravel's Blade to oxblade and use `@spaceless`, and gives the same output as the PHP package, checked against cases that PHP itself renders.
@@ -167,9 +167,9 @@ setup, and how to move a template from PHP.
 ## Compatibility
 
 <!-- kit:compatibility -->
-| Crate | Framework | MSRV |
-| --- | --- | --- |
-| `oxblade-spaceless` | `laravel-rust` 0.2 | 1.99 |
+| Crate | Framework | Lowest supported | Latest tested | MSRV |
+| --- | --- | --- | --- | --- |
+| `oxblade-spaceless` | `laravel-rust` 0.2 | 0.2.0 | 0.2.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 It needs `oxblade` 0.3.2 or later in the 0.3 series and, with the `laravel` feature, `oxblade-laravel`
@@ -178,6 +178,12 @@ It needs `oxblade` 0.3.2 or later in the 0.3 series and, with the `laravel` feat
 <!-- kit:counts -->
 44 tests · 124 PHP fixtures (counted by `kit readme`)
 <!-- /kit:counts -->
+
+<!-- kit:related -->
+## Related packages
+
+- [`oxblade`](https://github.com/bowerbird-si/oxblade) ([docs](https://oss.bowerbird.si/oxblade/)): the Blade engine these directives run on.
+<!-- /kit:related -->
 
 ## Contributing
 
