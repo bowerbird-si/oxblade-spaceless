@@ -368,6 +368,23 @@ const SHARED_CLOSER: &[Difference] = &[
     },
 ];
 
+/// Laravel removes Blade comments before it looks for directives, so an `@` after a comment is seen
+/// after the letter before it. oxblade recognises the directive after the comment's closing braces.
+const AFTER_COMMENT: &[Difference] = &[
+    Difference {
+        id: "directive-after-a-comment",
+        expected: Expected::Html("a<p></p>b"),
+    },
+    Difference {
+        id: "closer-after-a-comment",
+        expected: Expected::Html("<p></p>b"),
+    },
+    Difference {
+        id: "opener-after-a-comment",
+        expected: Expected::Html("a<p></p>"),
+    },
+];
+
 /// Every difference, by the row of `parity.toml` it proves. The tests below and the accounting test
 /// read this one table.
 const DIFFERENCE_ROWS: &[&[Difference]] = &[
@@ -385,6 +402,7 @@ const DIFFERENCE_ROWS: &[&[Difference]] = &[
     PARENT,
     REGISTRATION_CONFLICT,
     SHARED_CLOSER,
+    AFTER_COMMENT,
 ];
 
 fn loader(case: &Case) -> MemoryLoader {
@@ -579,6 +597,11 @@ fn registration_conflict_is_rejected() {
 #[test]
 fn a_shared_closer_keeps_each_blocks_own_handler() {
     assert_differences(SHARED_CLOSER);
+}
+
+#[test]
+fn a_directive_after_a_comment_is_recognised() {
+    assert_differences(AFTER_COMMENT);
 }
 
 /// Runs every difference's assertion from the one table, then checks that the table and the fixtures

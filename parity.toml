@@ -24,7 +24,7 @@ command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 110
+count = 113
 source = "self"
 
 [parity]
@@ -171,6 +171,19 @@ tests = [
   "crates/oxblade-spaceless/tests/conformance.rs::a_shared_closer_keeps_each_blocks_own_handler",
   "conformance/cases/differences.json#other-block-shares-the-closer",
   "conformance/cases/differences.json#spaceless-shares-the-other-closer",
+]
+
+[[ability]]
+id = "directive-after-comment"
+upstream = "BladeCompiler: comments are removed before directives are found"
+status = "diverged"
+core = false
+reason = "PHP removes Blade comments before it looks for directives, so a directive written directly after a comment is text there when a letter precedes the comment, and a block can be left open. oxblade recognises the directive after the comment's closing braces. Put a newline or a space between a comment and a directive and both agree."
+tests = [
+  "crates/oxblade-spaceless/tests/conformance.rs::a_directive_after_a_comment_is_recognised",
+  "conformance/cases/differences.json#directive-after-a-comment",
+  "conformance/cases/differences.json#closer-after-a-comment",
+  "conformance/cases/differences.json#opener-after-a-comment",
 ]
 
 [[ability]]

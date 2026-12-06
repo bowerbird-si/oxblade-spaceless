@@ -113,7 +113,8 @@ if ($shared !== null) {
     // A second block directive with the same closer. Blade keeps one handler per directive name: the package
     // that registers last owns @endspaceless, whichever block it closes.
     $other = static fn () => "<?php echo '[other]' . ob_get_clean(); ?>";
-    $spaceless = static fn () => "<?php echo preg_replace('/>\\s+</', '><', ob_get_clean()); ?>";
+    // The package's own closer, as its provider registered it: not a copy of the provider's code.
+    $spaceless = Blade::getCustomDirectives()['endspaceless'];
     Blade::directive('other', static fn () => '<?php ob_start() ?>');
     if ($shared === 'spaceless-registered-last') {
         Blade::directive('endspaceless', $other);

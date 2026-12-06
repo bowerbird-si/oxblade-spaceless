@@ -8,7 +8,7 @@ This page lists what hedronium/spaceless-blade offers in PHP, its equivalent her
 | --- | --- |
 | `@spaceless … @endspaceless` in a Blade view | The same two directives in an oxblade view (`.blade.html`) |
 | Composer installs the package and Laravel discovers `hedronium\SpacelessBlade\SpacelessBladeProvider` | `providers.add(SpacelessServiceProvider)` next to `BladeServiceProvider` (see [Laravel for Rust](laravel.md)) |
-| `@spaceless($x)` (argument ignored) | `@spaceless(x)`; the argument must be a Rust expression |
+| `@spaceless($x)` (argument ignored) | `@spaceless(x)`; the argument must be an oxblade expression |
 | `@endspaceless(1)` (argument ignored) | `@endspaceless` without arguments |
 | `@php($msg = 'new')` inside the block, read after it | Declare the binding before the block |
 | `@parent` inside the block | Move `@parent` outside the block |
@@ -47,7 +47,7 @@ them, then the loop exits or advances. PHP leaves a buffer open.
 
 ### Arguments
 
-The opener evaluates its arguments and the checker checks them, so they must be Rust expressions.
+The opener evaluates its arguments and the checker checks them, so they must be oxblade expressions.
 `@spaceless($x)` and `@spaceless(1 +)` do not parse; `@spaceless(1 / 0)` fails the checker and the
 render; an argument that names a binding which does not exist fails the render. A `(` that is never
 closed is an error too, where PHP gives the directive no argument and leaves the `(` as text. PHP
@@ -82,6 +82,12 @@ section that is opened and closed within the block works as in PHP.
 PHP keeps one handler per directive name, owned by whichever package registered last. If another block
 directive closes with `@endspaceless` as well, one of the two blocks gets the other's closer. Here a
 registration may share a closer, and each block keeps its own handler, so both work as registered.
+
+### A directive directly after a comment
+
+PHP removes Blade comments before it looks for directives. A directive written directly after a
+comment, as in `b{{-- note --}}@endspaceless`, is text there and leaves the block open. oxblade
+recognises it. Put a newline or a space between a comment and a directive.
 
 ### A directive's name inside an echo
 

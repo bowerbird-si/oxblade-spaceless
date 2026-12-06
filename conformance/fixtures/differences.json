@@ -214,6 +214,21 @@
             "buffers": 0
         },
         {
+            "id": "directive-after-a-comment",
+            "html": "a@spaceless<p> </p>b@endspaceless",
+            "buffers": 0
+        },
+        {
+            "id": "closer-after-a-comment",
+            "html": "<p> </p>b@endspaceless",
+            "buffers": 1
+        },
+        {
+            "id": "opener-after-a-comment",
+            "html": "a@spaceless<p></p>",
+            "buffers": -1
+        },
+        {
             "id": "closer-unclosed-parenthesis",
             "html": "<p></p>\n(\n",
             "buffers": 0

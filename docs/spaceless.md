@@ -150,7 +150,8 @@ The opener accepts arguments and ignores them:
 @spaceless(n + 1)
 ```
 
-The arguments must be Rust expressions, and each is checked and evaluated:
+The arguments must be oxblade expressions, the Rust-style expressions oxblade templates use, and each is
+checked and evaluated:
 
 - one that does not parse, such as `@spaceless(1 +)` or `@spaceless($x)`, is a template error, and so
   is a `(` that is never closed;
@@ -178,6 +179,9 @@ directive no argument and leaves the parenthesis in the output as text.
   before a newline, an earlier `a@spaceless` becomes the directive. PHP's Blade does the same.
 - Inside `@verbatim` both directives are text, and the text is rendered. Inside a Blade comment they
   are text too, and the comment is discarded, as any comment is.
+- Directly after a Blade comment, an `@` starts a directive. PHP removes comments first and then sees
+  the letter before the comment, so `b{{-- note --}}@endspaceless` is text in PHP and leaves the block
+  open. Put a newline or a space between a comment and a directive; then both agree.
 - Inside an echo, the name is text: `{{ '@endspaceless' }}` inside a block renders `@endspaceless`.
 
 ## Blade inside a block
