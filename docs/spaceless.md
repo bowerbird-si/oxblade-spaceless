@@ -1,0 +1,214 @@
+# The @spaceless directive
+
+This page explains exactly what `@spaceless` removes, what it keeps, and when you should not use it.
+
+## What it does
+
+Everything between `@spaceless` and `@endspaceless` renders first. Then every `>` that is followed by
+one or more whitespace bytes and then a `<` loses that whitespace: `>` whitespace `<` becomes `><`.
+
+```blade
+@spaceless
+<ul>
+    <li>a</li>
+    <li>b</li>
+</ul>
+@endspaceless
+```
+
+renders:
+
+```html
+<ul><li>a</li><li>b</li></ul>
+```
+
+This is the PHP package's `preg_replace('/>\s+</', '><', …)`, applied to the rendered block.
+
+## Which whitespace
+
+Exactly six bytes count as whitespace: tab, newline, vertical tab, form feed, carriage return and
+space. That is PCRE's `\s` without the `u` flag, which the PHP package uses.
+
+These are not whitespace here and stay:
+
+- a no-break space, written as `&nbsp;` or as the character U+00A0
+- U+2028 (line separator)
+- an ideographic space (U+3000)
+- a zero-width space (U+200B)
+
+So `<i>a</i>&nbsp;<i>b</i>` keeps its `&nbsp;`.
+
+## How the scan works
+
+The scan runs from left to right and needs at least one whitespace byte between the `>` and the `<`.
+
+| Rendered text | Result |
+| --- | --- |
+| `<a> <b>` | `<a><b>` |
+| `> > <` | `> ><` |
+| `> < > <` | `>< ><` |
+| `<a><b>` | `<a><b>` |
+| `5 > 3 and 2 < 4` | `5 > 3 and 2 < 4` |
+
+Text such as `5 > 3 and 2 < 4` is unchanged, because a word sits between the `>` and the `<`.
+
+## Nothing is trimmed
+
+Whitespace before the first tag and after the last one stays, because it is not between a `>` and a `<`.
+
+```blade
+<p>@spaceless <b>a</b> <i>b</i> @endspaceless</p>
+```
+
+renders:
+
+```html
+<p> <b>a</b><i>b</i> </p>
+```
+
+The space after `@spaceless` and the space before `@endspaceless` are part of the block, and the block
+keeps them.
+
+## Pre, textarea, script and inline elements
+
+The directive works on the rendered HTML without regard for what the markup means, exactly as the PHP
+package does. Inside `<pre>`, `<textarea>`, a `<script>` template literal or between two inline
+elements, it removes whitespace that the page displays.
+
+```blade
+@spaceless
+<p><span>a</span> <span>b</span></p>
+@endspaceless
+```
+
+renders:
+
+```html
+<p><span>a</span><span>b</span></p>
+```
+
+The visible space between the two words is gone. PHP gives the same result.
+
+Do not wrap `<pre>`, `<textarea>`, `<script>` or inline text in `@spaceless`. Close the block before
+them and open a new one after.
+
+## Nesting
+
+Blocks can be nested. The inner block collapses first, and the result is the same as one pass over the
+whole outer block.
+
+```blade
+@spaceless
+<div>
+@spaceless
+<span>a</span>
+@endspaceless
+</div>
+@endspaceless
+```
+
+renders:
+
+```html
+<div><span>a</span></div>
+```
+
+## Newlines after the directives
+
+Each directive drops exactly one newline directly after it: `\n`, `\r\n` or a lone `\r`. A directive
+that compiles to a whole PHP tag does the same in Blade. Spaces before that newline stay.
+
+```blade
+A
+@spaceless
+<ul>
+<li>a</li>
+<li>b</li>
+</ul>
+@endspaceless
+B
+```
+
+renders:
+
+```html
+A
+<ul><li>a</li><li>b</li></ul>
+B
+```
+
+The newline after `</ul>` is part of the block and stays; the newlines after `@spaceless` and
+`@endspaceless` are dropped.
+
+## Arguments
+
+The opener accepts arguments and ignores them:
+
+```blade
+@spaceless('x')
+@spaceless(1, 2)
+@spaceless(n + 1)
+```
+
+The arguments must be Rust expressions that the checker accepts and that evaluate. An argument that does
+not parse, such as `@spaceless(1 +)` or `@spaceless($x)`, or that fails to check or evaluate, such as
+`@spaceless(1 / 0)` or `@spaceless($missing)`, is an error.
+
+The closer takes no arguments. `@endspaceless(1)`, `@endspaceless (1)` and `@endspaceless()` are
+template errors.
+
+## When it is text
+
+- Directive names are case-sensitive: `@Spaceless` is text.
+- `@@spaceless` prints `@spaceless`.
+- An `@` right after a letter, digit or underscore is text, so the directive name inside an email
+  address in a template stays as written.
+- Inside `@verbatim` and inside Blade comments, both directives are text.
+- Inside an echo, the name is text: `{{ '@endspaceless' }}` inside a block renders `@endspaceless`.
+
+## Blade inside a block
+
+Everything of Blade keeps its meaning inside a block: components and their slots, `@include`, loops,
+`@if`, `@push` and `@stack`, `@once`, and sections opened and closed inside the block. The directive is
+applied to what they render.
+
+A block must open and close in the same template, the same `@if` branch, the same loop and the same
+capture (a `@push` or a section). A block that opens in one of them and closes outside it is a template
+error, and so is a missing or a stray `@endspaceless`.
+
+`@break` and `@continue` inside a block apply the directive to the part of the body rendered before
+them; then the loop exits or advances.
+
+### Bindings
+
+The body renders in a child scope. A binding made inside the block with `@let` is not readable after
+`@endspaceless`. Declare it before the block:
+
+```blade
+@let(title = 'Home')
+@spaceless
+<h1>{{ title }}</h1>
+@endspaceless
+<p>{{ title }}</p>
+```
+
+### @parent
+
+`@parent` written directly inside a block is a render error: "@parent is not supported inside
+@spaceless". A `@parent` inside a section that is opened and closed within the block works as usual.
+
+## Errors and limits
+
+- An error inside the block, such as an unknown variable or a division by zero, fails the render with
+  oxblade's usual message and position.
+- In oxblade's plain-text mode the block is a render error, as for every directive that captures HTML.
+- The block counts against the render's output limit. oxblade charges the captured body once and a
+  rewritten body again; a body forwarded unchanged is not charged twice. The collapse itself is one
+  pass over the body.
+
+## When not to use it
+
+- Around `<pre>`, `<textarea>` or `<script>`: their whitespace is content.
+- Around inline text, where the space between two elements is the space between two words.
+- Around a block that you need to open in one branch, loop, view or capture and close in another: that is
+  a template error here.

@@ -29,7 +29,7 @@ source = "self"
 
 [parity]
 level = "full"
-verified = 2026-12-05
+verified = 2026-12-06
 
 # One row per upstream ability, each with the tests and cases that prove it. A `diverged` row has a
 # reason that the README's "Differences from PHP" lists.
