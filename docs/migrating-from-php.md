@@ -101,8 +101,8 @@ newlines; oxblade does not. Four shapes differ:
   is `@spaceless(1 + 2)`); oxblade adds a line in the first case and reports a syntax error in the
   second.
 
-Keep comments on their own line, away from the directives, their argument lists and their newlines;
-then both agree.
+Keep comments clear of the directives: on their own line, with whole line endings (`\n` or an
+intact `\r\n`) before and after the comment, and never inside an argument list. Then both agree.
 
 ### A directive's name inside an echo
 
