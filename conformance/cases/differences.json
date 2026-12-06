@@ -143,6 +143,30 @@
    "template": "@{{-- hidden --}}@spaceless<p> </p>@endspaceless"
   },
   {
+   "id": "comment-between-closer-and-its-cr-lf",
+   "template": "@spaceless<p> </p>@endspaceless\r{{-- note --}}\nX"
+  },
+  {
+   "id": "comment-inside-opener-arguments",
+   "template": "A @spaceless(1 {{-- note --}} + 2)<p> </p>@endspaceless"
+  },
+  {
+   "id": "comment-at-the-end-of-opener-arguments",
+   "template": "@spaceless(1 {{-- note --}})\n<p> </p>@endspaceless"
+  },
+  {
+   "id": "comment-inside-closer-arguments",
+   "template": "@spaceless<p> </p>@endspaceless {{-- note --}}(1)\n"
+  },
+  {
+   "id": "multiline-comment-before-the-opener",
+   "template": "a{{--\nnote\n--}}@spaceless<p> </p>@endspaceless"
+  },
+  {
+   "id": "comment-between-the-directives",
+   "template": "@spaceless{{-- note --}}@endspaceless"
+  },
+  {
    "id": "closer-after-a-comment",
    "template": "@spaceless<p> </p>b{{-- hidden --}}@endspaceless"
   },

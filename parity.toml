@@ -24,7 +24,7 @@ command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 118
+count = 124
 source = "self"
 
 [parity]
@@ -94,7 +94,7 @@ tests = [
 
 [[ability]]
 id = "directive-newlines"
-upstream = "Both directives compile to a whole PHP tag and drop the newline after it"
+upstream = "Both directives compile to a whole PHP tag and drop the newline after it, unless a comment stands between them (directive-after-comment)"
 status = "covered"
 core = true
 tests = [
@@ -105,7 +105,7 @@ tests = [
 
 [[ability]]
 id = "directive-opener-arguments"
-upstream = "@spaceless($expression): arguments that parse, check and evaluate are ignored"
+upstream = "@spaceless($expression): arguments that parse, check and evaluate are ignored, as long as no comment stands inside them (directive-after-comment)"
 status = "covered"
 core = false
 tests = [
@@ -175,10 +175,10 @@ tests = [
 
 [[ability]]
 id = "directive-after-comment"
-upstream = "BladeCompiler: comments are removed and the text around them joined before directives are found"
+upstream = "BladeCompiler: comments are removed and the text around them joined before directives and their newlines are found"
 status = "diverged"
 core = false
-reason = "PHP removes Blade comments and joins the text around them before it looks for directives. A directive directly after a comment is text there when a letter precedes the comment, and a block can be left open; a comment inside a directive name or between the two @ of an escape disappears. oxblade recognises the directive after the comment's closing braces and keeps the pieces apart. Keep comments apart from directives and both agree."
+reason = "PHP removes Blade comments and joins the text around them before it looks for directives and their newlines. A directive directly after a comment is text there when a letter precedes the comment, and a block can be left open. A comment inside a directive name or between the two @ of an escape disappears. A comment between a directive and its newline leaves one newline in PHP, where oxblade adds a line. A comment inside an argument list is removed in PHP, where oxblade reports a syntax error. Keep comments on their own line, away from the directives, their argument lists and their newlines, and both agree."
 tests = [
   "crates/oxblade-spaceless/tests/conformance.rs::a_directive_after_a_comment_is_recognised",
   "conformance/cases/differences.json#directive-after-a-comment",
@@ -187,6 +187,9 @@ tests = [
   "conformance/cases/differences.json#comment-splitting-the-opener",
   "conformance/cases/differences.json#comment-joining-an-escape",
   "conformance/cases/differences.json#comment-splitting-both",
+  "conformance/cases/differences.json#comment-between-closer-and-its-cr-lf",
+  "conformance/cases/differences.json#comment-inside-opener-arguments",
+  "conformance/cases/differences.json#comment-between-the-directives",
 ]
 
 [[ability]]

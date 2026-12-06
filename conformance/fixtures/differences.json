@@ -244,6 +244,36 @@
             "buffers": -1
         },
         {
+            "id": "comment-between-closer-and-its-cr-lf",
+            "html": "<p></p>X",
+            "buffers": 0
+        },
+        {
+            "id": "comment-inside-opener-arguments",
+            "html": "A <p></p>",
+            "buffers": 0
+        },
+        {
+            "id": "comment-at-the-end-of-opener-arguments",
+            "html": "<p></p>",
+            "buffers": 0
+        },
+        {
+            "id": "comment-inside-closer-arguments",
+            "html": "<p></p>",
+            "buffers": 0
+        },
+        {
+            "id": "multiline-comment-before-the-opener",
+            "html": "a@spaceless<p></p>",
+            "buffers": -1
+        },
+        {
+            "id": "comment-between-the-directives",
+            "html": "@endspaceless",
+            "buffers": 1
+        },
+        {
             "id": "closer-after-a-comment",
             "html": "<p> </p>b@endspaceless",
             "buffers": 1

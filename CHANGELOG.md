@@ -13,7 +13,7 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
   `preg_replace('/>\s+</', '><', …)` does. Registered with `blade::register` or, in a Laravel for Rust
   application, with the `SpacelessServiceProvider` from the `laravel` feature.
 - `spaceless`, the same replacement for a rendered string, with no feature enabled.
-- 118 conformance cases rendered by PHP itself in the pinned image. `parity.toml` lists 25 abilities of
+- 124 conformance cases rendered by PHP itself in the pinned image. `parity.toml` lists 25 abilities of
   the PHP package: 9 are covered by tests and 16 are deliberate differences, each in the README's
   "Differences from PHP".
 
@@ -23,6 +23,7 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
   recorded with a handler that behaves differently, a closer shared with another block and an unclosed
   parenthesis after either directive are recorded differences, and the tests read every difference from
   one table. Comments next to a directive are recorded as a difference too (bowerbird-si/oxblade#115):
-  PHP removes a comment and joins the text around it before it looks for directives, oxblade does not.
+  PHP removes a comment and joins the text around it before it looks for directives and their newlines,
+  oxblade does not.
   Blade's own compiler replaces the first textual occurrence of a directive rather than the one it
   matched (laravel/framework#62792); the guide says so.

@@ -369,9 +369,40 @@ const SHARED_CLOSER: &[Difference] = &[
 ];
 
 /// Laravel removes Blade comments before it looks for directives and joins the text around them, so an
-/// `@` after a comment is seen after the letter before it, and a comment inside a directive name or an
-/// escape vanishes. oxblade sees the comment's closing braces and keeps the pieces apart.
+/// `@` after a comment is seen after the letter before it, a comment inside a directive name or an
+/// escape vanishes, and a comment after a directive leaves its newline in place. oxblade sees the
+/// comment's closing braces, keeps the pieces apart, and reads the argument list around a comment.
 const AFTER_COMMENT: &[Difference] = &[
+    // The carriage return before the comment and the line feed after it are one newline in PHP.
+    Difference {
+        id: "comment-between-closer-and-its-cr-lf",
+        expected: Expected::Html("<p></p>\nX"),
+    },
+    Difference {
+        id: "comment-inside-opener-arguments",
+        expected: Expected::Error(ErrorKind::Syntax, "unexpected token `{`", "{", "main:1:16"),
+    },
+    Difference {
+        id: "comment-at-the-end-of-opener-arguments",
+        expected: Expected::Error(ErrorKind::Syntax, "unexpected token `{`", "{", "main:1:14"),
+    },
+    Difference {
+        id: "comment-inside-closer-arguments",
+        expected: Expected::Error(
+            ErrorKind::Parse,
+            "block closing directive does not accept arguments",
+            "1",
+            "main:1:48",
+        ),
+    },
+    Difference {
+        id: "multiline-comment-before-the-opener",
+        expected: Expected::Html("a<p></p>"),
+    },
+    Difference {
+        id: "comment-between-the-directives",
+        expected: Expected::Html(""),
+    },
     Difference {
         id: "comment-splitting-the-opener",
         expected: Expected::Error(
