@@ -53,10 +53,15 @@ too. See [Blade inside a block](spaceless.md#blade-inside-a-block).
 
 ## Name conflicts
 
-PHP replaces a directive that is registered again. Here, when another registration already owns
-`@endspaceless` as another kind of directive, oxblade rejects the registration and the application fails
-to boot with oxblade's message. A second registration of `@spaceless` replaces the first, as in PHP.
+PHP replaces a directive that is registered again, whatever its kind. Here the registration is
+rejected, and the application fails to boot with oxblade's message, in three cases:
 
-Outside Laravel, `oxblade_spaceless::blade::register` returns oxblade's error instead of failing boot.
-It fails when `@endspaceless` is already registered as another kind of directive, or when `@spaceless`
-already closes another block directive.
+- `@endspaceless` is already another directive: an inline or function directive, an include alias, or a
+  region's closer;
+- `@spaceless` already closes another block directive;
+- `@spaceless` belongs to a region.
+
+Registering `@spaceless` over an earlier inline, function or block directive replaces it, as in PHP.
+
+Outside Laravel, `oxblade_spaceless::blade::register` returns oxblade's error instead of failing boot,
+in the same three cases.

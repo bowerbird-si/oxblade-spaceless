@@ -115,6 +115,10 @@
    "php_registers_closer_again": true
   },
   {
+   "id": "opener-unclosed-parenthesis",
+   "template": "@spaceless( <p> </p> @endspaceless"
+  },
+  {
    "id": "parent-inside-the-block",
    "template": "@extends('layout')\n@section('content')\nA @spaceless <b>x</b> @parent <i>y</i> @endspaceless Z\n@endsection\n",
    "views": {

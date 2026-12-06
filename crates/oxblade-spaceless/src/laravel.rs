@@ -12,10 +12,11 @@ use oxblade_laravel::try_register_blade_extensions;
 ///
 /// # Name conflicts
 ///
-/// PHP replaces a directive that is registered again. Here, when another registration already owns
-/// `@endspaceless` as another kind of directive, oxblade rejects the registration and the application
-/// fails to boot with oxblade's message. A second registration of `@spaceless` replaces the first, as
-/// in PHP.
+/// PHP replaces a directive that is registered again, whatever its kind. Here the registration is
+/// rejected, and the application fails to boot with oxblade's message, when `@endspaceless` is already
+/// another directive (an inline or function directive, an include alias, a region's closer), when
+/// `@spaceless` already closes another block directive, or when `@spaceless` belongs to a region.
+/// Registering `@spaceless` over an earlier inline, function or block directive replaces it, as in PHP.
 ///
 /// ```
 /// use oxblade_laravel::{BladeEngine, BladeServiceProvider};

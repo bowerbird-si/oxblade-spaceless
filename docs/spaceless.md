@@ -152,7 +152,9 @@ The opener accepts arguments and ignores them:
 
 The arguments must be Rust expressions, and each is checked and evaluated:
 
-- one that does not parse, such as `@spaceless(1 +)` or `@spaceless($x)`, is a template error;
+- one that does not parse, such as `@spaceless(1 +)` or `@spaceless($x)`, is a template error, and so
+  is a `(` that is never closed;
+- in PHP, an unclosed `(` gives the directive no argument and stays in the output as text;
 - one the checker rejects, such as `@spaceless(1 / 0)`, fails `blade:check` and the render;
 - one that names a binding that does not exist, such as `@spaceless(missing)`, fails the render;
   `blade:check` reports it as unchecked.
@@ -166,8 +168,10 @@ template errors.
 
 - Directive names are case-sensitive: `@Spaceless` is text.
 - `@@spaceless` prints `@spaceless`.
-- An `@` right after a letter, digit or underscore is text, so the directive name inside an email
-  address in a template stays as written.
+- An `@` right after a letter, digit or underscore does not start a directive, so `a@spaceless` on
+  its own is text. Do not rely on that in running text: Blade's compiler replaces the first occurrence
+  of a directive's text, so when `@spaceless` appears later in the template directly before a newline,
+  an earlier `a@spaceless` becomes the directive. PHP's Blade does the same.
 - Inside `@verbatim` and inside Blade comments, both directives are text.
 - Inside an echo, the name is text: `{{ '@endspaceless' }}` inside a block renders `@endspaceless`.
 

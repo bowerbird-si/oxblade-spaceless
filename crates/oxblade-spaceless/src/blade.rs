@@ -28,10 +28,11 @@ const END_DIRECTIVE: &str = "endspaceless";
 ///
 /// # Errors
 ///
-/// oxblade rejects the registration when `@endspaceless` is already registered as another kind of
-/// directive, or when `@spaceless` already closes another block directive; the builder is consumed. PHP
-/// replaces a directive that is registered again. Registering these directives a second time over an
-/// earlier `@spaceless` block does replace it.
+/// oxblade rejects the registration when `@endspaceless` is already another directive (an inline or
+/// function directive, an include alias, a region's closer), when `@spaceless` already closes another
+/// block directive, or when `@spaceless` belongs to a region; the builder is consumed.
+/// PHP replaces a directive that is registered again, whatever its kind. Registering `@spaceless` over
+/// an earlier inline, function or block directive replaces it, as in PHP.
 ///
 /// ```
 /// use oxblade::engine::Environment;

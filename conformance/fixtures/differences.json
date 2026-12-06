@@ -205,7 +205,12 @@
         },
         {
             "id": "closer-registered-again",
-            "html": "<p></p>\n",
+            "html": "[replacement]<p> </p>\n",
+            "buffers": 0
+        },
+        {
+            "id": "opener-unclosed-parenthesis",
+            "html": "( <p></p> ",
             "buffers": 0
         },
         {

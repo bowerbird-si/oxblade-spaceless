@@ -296,6 +296,11 @@ const UNPARSABLE_ARGUMENTS: &[Difference] = &[
         id: "opener-argument-php-variable",
         expected: Expected::Error(ErrorKind::Syntax, "expected an expression", "$", "main:1:12"),
     },
+    // PHP finds no closing parenthesis: the directive takes no argument and the `(` is literal text.
+    Difference {
+        id: "opener-unclosed-parenthesis",
+        expected: Expected::Error(ErrorKind::Lex, "unclosed directive arguments", "(", "main:1:11"),
+    },
 ];
 
 const EVALUATED_ARGUMENTS: &[Difference] = &[

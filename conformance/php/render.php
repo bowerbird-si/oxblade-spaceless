@@ -104,8 +104,9 @@ foreach ($case['views'] ?? [] as $name => $sources) {
     $write((string) $name, $sources['php']);
 }
 if ($case['php_registers_closer_again'] ?? false) {
-    // Blade's custom directives are a map: registering a name again replaces the earlier handler.
-    Blade::directive('endspaceless', static fn () => "<?php echo preg_replace('/>\\s+</', '><', ob_get_clean()); ?>");
+    // Blade's custom directives are a map: a name registered again replaces the earlier handler. The second
+    // handler is deliberately different, so the output shows which of the two ran.
+    Blade::directive('endspaceless', static fn () => "<?php echo '[replacement]' . ob_get_clean(); ?>");
 }
 $write('main', $case['template']);
 View::addLocation($scratch . '/views');

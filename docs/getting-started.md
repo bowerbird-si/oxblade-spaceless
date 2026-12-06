@@ -53,8 +53,8 @@ The program prints the following, with one newline at the end:
 <nav><a href="/">Home</a><a href="/about">About</a></nav>
 ```
 
-`register` fails when `@endspaceless` is already registered as another kind of directive, or when
-`@spaceless` already closes another block directive.
+`register` fails when `@endspaceless` is already another directive, when `@spaceless` already closes
+another block directive, or when `@spaceless` belongs to a region.
 
 ## Without a template
 

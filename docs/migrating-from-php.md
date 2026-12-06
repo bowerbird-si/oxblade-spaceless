@@ -49,8 +49,9 @@ them, then the loop exits or advances. PHP leaves a buffer open.
 
 The opener evaluates its arguments and the checker checks them, so they must be Rust expressions.
 `@spaceless($x)` and `@spaceless(1 +)` do not parse; `@spaceless(1 / 0)` fails the checker and the
-render; an argument that names a binding which does not exist fails the render. PHP discards the
-expression without looking at it. The simplest fix is to drop the argument.
+render; an argument that names a binding which does not exist fails the render. A `(` that is never
+closed is an error too, where PHP gives the directive no argument and leaves the `(` as text. PHP
+discards the expression without looking at it. The simplest fix is to drop the argument.
 
 The closer takes none: `@endspaceless(1)`, `@endspaceless (1)` and `@endspaceless()` are template
 errors. Write `@endspaceless`.
@@ -85,6 +86,7 @@ evaluates echoes, so PHP has a parse error there. A template that works in PHP i
 Composer discovers the PHP package's provider by itself. Laravel for Rust has no package discovery: add
 `SpacelessServiceProvider` to the application's providers, or nothing is registered.
 
-PHP replaces a directive that is registered again. Here a registration whose `@endspaceless` is already
-another kind of directive is rejected, and the application fails to boot. Registering `@spaceless` again
-replaces it, as in PHP.
+PHP replaces a directive that is registered again, whatever its kind. Here a registration is rejected,
+and the application fails to boot, when `@endspaceless` is already another directive, when `@spaceless`
+already closes another block directive, or when `@spaceless` belongs to a region. Registering
+`@spaceless` over an earlier inline, function or block directive replaces it, as in PHP.

@@ -7,6 +7,7 @@ use oxblade::{
     engine::Environment,
     error::{ErrorKind, Result},
     loader::MemoryLoader,
+    region::Registration,
 };
 
 fn environment(views: &[(&str, &str)]) -> Result<Environment<MemoryLoader>> {
@@ -55,13 +56,55 @@ fn an_opener_that_closes_another_block_is_rejected() {
 
 #[test]
 fn registering_again_replaces_the_directive() {
-    let builder = Environment::builder(MemoryLoader::new().view("page", "@spaceless <b> </b> @endspaceless"));
-    let env = oxblade_spaceless::blade::register(oxblade_spaceless::blade::register(builder).unwrap())
-        .unwrap()
-        .build();
+    // A different block directive owns both names first. Its marker must be gone afterwards.
+    let builder = Environment::builder(MemoryLoader::new().view("page", "@spaceless <b> </b> @endspaceless"))
+        .block_directive_fn("spaceless", "endspaceless", |_, body, out, _| {
+            out.raw("[first]")?;
+            out.raw(body.as_str())
+        })
+        .unwrap();
+    let env = oxblade_spaceless::blade::register(builder).unwrap().build();
     assert_eq!(
         env.render_json("page", &serde_json::json!({})).unwrap(),
         "<b></b> "
+    );
+}
+
+#[test]
+fn an_opener_owned_by_a_region_is_rejected() {
+    let builder = Environment::builder(MemoryLoader::new())
+        .region_fn("spaceless", "endregion", Registration::new("demo", "1"), |_| {
+            Ok(())
+        })
+        .unwrap();
+    let error = oxblade_spaceless::blade::register(builder)
+        .err()
+        .expect("`@spaceless` belongs to a region");
+    assert_eq!(error.kind, ErrorKind::Compile);
+    assert!(
+        error
+            .message
+            .contains("`@spaceless`: this name belongs to a region"),
+        "{error}"
+    );
+}
+
+#[test]
+fn a_closer_owned_by_a_region_is_rejected() {
+    let builder = Environment::builder(MemoryLoader::new())
+        .region_fn("region", "endspaceless", Registration::new("demo", "1"), |_| {
+            Ok(())
+        })
+        .unwrap();
+    let error = oxblade_spaceless::blade::register(builder)
+        .err()
+        .expect("`@endspaceless` is a region's closer");
+    assert_eq!(error.kind, ErrorKind::Compile);
+    assert!(
+        error
+            .message
+            .contains("closing name `@endspaceless` is already a directive"),
+        "{error}"
     );
 }
 

@@ -24,7 +24,7 @@ command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 106
+count = 107
 source = "self"
 
 [parity]
@@ -146,14 +146,16 @@ tests = [
 
 [[ability]]
 id = "registration-conflict"
-upstream = "Blade::directive: a directive registered again replaces the earlier one"
+upstream = "Blade::directive: a directive registered again replaces the earlier one; any name can be registered"
 status = "diverged"
 core = false
-reason = "PHP replaces a directive that is registered again. oxblade rejects a registration whose closer is already another kind of directive, so an application that adds a second @endspaceless fails to boot; registering @spaceless again replaces it, as in PHP."
+reason = "PHP replaces a directive that is registered again, whatever its kind. oxblade rejects the registration, and an application that adds one fails to boot, when @endspaceless is already another directive (an inline or function directive, an include alias, a region's closer) or when @spaceless already closes another block or belongs to a region. Registering @spaceless over an earlier inline, function or block directive replaces it, as in PHP."
 tests = [
   "crates/oxblade-spaceless/tests/conformance.rs::registration_conflict_is_rejected",
   "conformance/cases/differences.json#closer-registered-again",
   "crates/oxblade-spaceless/tests/blade.rs::registering_again_replaces_the_directive",
+  "crates/oxblade-spaceless/tests/blade.rs::an_opener_owned_by_a_region_is_rejected",
+  "crates/oxblade-spaceless/tests/blade.rs::a_closer_owned_by_a_region_is_rejected",
   "crates/oxblade-spaceless/tests/laravel.rs::registration_conflict_fails_boot",
 ]
 
@@ -241,13 +243,14 @@ tests = [
 
 [[ability]]
 id = "directive-opener-arguments-unparsable"
-upstream = "@spaceless(1 +), @spaceless($x): arguments that do not parse as Rust"
+upstream = "@spaceless(1 +), @spaceless($x) and @spaceless( without a closing parenthesis: argument text PHP never parses"
 status = "diverged"
 core = false
-reason = "oxblade parses every directive's arguments, so these are template errors at the argument. PHP discards the expression."
+reason = "oxblade parses every directive's arguments, so these are template errors at the argument. PHP discards the expression, and without a closing parenthesis it gives the directive no argument and leaves the parenthesis as text."
 tests = [
   "crates/oxblade-spaceless/tests/conformance.rs::unparsable_opener_arguments_are_rejected",
   "conformance/cases/differences.json#opener-argument-the-parser-rejects",
+  "conformance/cases/differences.json#opener-unclosed-parenthesis",
 ]
 
 [[ability]]

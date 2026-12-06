@@ -194,7 +194,7 @@ after `@endspaceless`. That is a diverged row with its own fixture.
 
 Oracle: the kit's pinned image, PHP 8.4, `laravel/framework` pinned to 13.45.0 and
 hedronium/spaceless-blade v3.0.0, loaded through package discovery; the generator fails unless the
-provider was discovered and registered exactly the two directives. 106 cases in five groups. Each case
+provider was discovered and registered exactly the two directives. 107 cases in five groups. Each case
 runs in a fresh PHP process
 and a fresh Laravel CLI application with `LC_ALL=C`, a UTC timezone and a scratch `view.compiled` path
 (the provider's `boot()` resolves the compiler at boot). Views are written under a scratch location; the
@@ -245,7 +245,7 @@ Rows start `planned` and are promoted only with the tests named on them or with 
 | `directive-opener-arguments` | covered | no | a string, a number, two arguments, a space before the parentheses, an expression: each evaluated and ignored |
 | `directive-syntax` | covered | no | case, `@@`, an email whose domain starts with the directive name, a longer name, `a@spaceless`, `é@spaceless`, `@verbatim`, Blade comments, both inside a block, inside an attribute and a script string |
 | `provider-registration` | covered | yes | an app test renders through `SpacelessServiceProvider`, and `blade:check` passes the same template; the PHP fixtures come from the discovered provider |
-| `registration-conflict` | diverged | no | PHP replaces a directive registered again (`closer-registered-again`); a closer owned by another kind of directive is rejected at registration, and the application fails to boot. `@spaceless` registered again is replaced, as in PHP |
+| `registration-conflict` | diverged | no | PHP replaces a directive registered again (`closer-registered-again`); a closer that is already another directive, an opener that closes another block or belongs to a region, is rejected at registration and the application fails to boot. `@spaceless` registered over an inline, function or block directive is replaced, as in PHP |
 | `package-discovery` | diverged | yes | Laravel for Rust has no package discovery: the app adds the provider |
 | `spaceless-unclosed` | diverged | no | a missing closer, or a closer in the `@else` branch that never runs: PHP leaves its buffers unbalanced; template error |
 | `endspaceless-unopened` | diverged | no | PHP closes a buffer it does not own; template error at the closer |
@@ -254,7 +254,7 @@ Rows start `planned` and are promoted only with the tests named on them or with 
 | `block-crosses-another-capture` | diverged | no | a `@push` or a section opened inside the block and closed after it: PHP balances; template error |
 | `block-exited-early` | diverged | no | `@break`/`@continue` inside: the part rendered so far is collapsed and written, then the loop continues; PHP leaves a buffer open |
 | `directive-closer-arguments` | diverged | no | `@endspaceless(1, 2)`, `@endspaceless (1)`, `@endspaceless()`: template error; PHP ignores them |
-| `directive-opener-arguments-unparsable` | diverged | no | `@spaceless(1 +)`, `@spaceless($x)`: template error; PHP ignores them |
+| `directive-opener-arguments-unparsable` | diverged | no | `@spaceless(1 +)`, `@spaceless($x)`: template error; PHP ignores them. `@spaceless(` never closed: template error; PHP leaves the `(` as text |
 | `directive-opener-arguments-fail-to-check-or-evaluate` | diverged | no | `@spaceless(1 / 0)` fails the checker and the render, `@spaceless(missing)` the render; PHP discards the expression |
 | `binding-inside-block` | diverged | no | a binding made with `@let` inside the block ends with the block; PHP's variable is still readable after |
 | `directive-text-inside-an-echo` | diverged | no | `{{ '@endspaceless' }}` inside a block renders as text; PHP has a parse error |
