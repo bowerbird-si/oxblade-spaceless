@@ -4,7 +4,7 @@ description = "Rust port of hedronium/spaceless-blade: remove whitespace between
 documentation = "https://docs.rs/oxblade-spaceless"
 readme = "README.md"
 keywords = ["laravel", "oxblade-spaceless", "spaceless", "hedronium", "blade"]
-categories = ["web-programming"]
+categories = ["template-engine", "web-programming"]
 include = ["src/**", "examples/**", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
 version.workspace = true
 edition.workspace = true
@@ -14,7 +14,25 @@ repository.workspace = true
 homepage.workspace = true
 authors.workspace = true
 
+[features]
+default = ["blade"]
+blade = ["dep:oxblade"]
+laravel = ["blade", "dep:oxblade-laravel", "dep:laravel-rust"]
+
 [dependencies]
+oxblade = { version = "0.3.2", optional = true }
+oxblade-laravel = { version = "0.3.2", optional = true }
+laravel-rust = { version = "0.2", default-features = false, optional = true }
+
+[dev-dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt"] }
+
+[[example]]
+name = "quickstart"
+required-features = ["blade"]
 
 [lints]
 workspace = true
