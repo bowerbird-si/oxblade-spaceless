@@ -123,6 +123,26 @@
    "template": "a{{-- hidden --}}@spaceless<p> </p>b{{-- hidden --}}@endspaceless"
   },
   {
+   "id": "comment-splitting-the-opener",
+   "template": "@space{{-- hidden --}}less<p> </p>@endspaceless"
+  },
+  {
+   "id": "comment-joining-an-escape",
+   "template": "@{{-- hidden --}}@spaceless<p> </p>"
+  },
+  {
+   "id": "comment-splitting-the-closer",
+   "template": "@spaceless<p> </p>@endspace{{-- hidden --}}less"
+  },
+  {
+   "id": "comment-splitting-both",
+   "template": "@space{{-- hidden --}}less<p> </p>@endspace{{-- hidden --}}less"
+  },
+  {
+   "id": "comment-joining-an-escape-block",
+   "template": "@{{-- hidden --}}@spaceless<p> </p>@endspaceless"
+  },
+  {
    "id": "closer-after-a-comment",
    "template": "@spaceless<p> </p>b{{-- hidden --}}@endspaceless"
   },

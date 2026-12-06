@@ -179,9 +179,12 @@ directive no argument and leaves the parenthesis in the output as text.
   before a newline, an earlier `a@spaceless` becomes the directive. PHP's Blade does the same.
 - Inside `@verbatim` both directives are text, and the text is rendered. Inside a Blade comment they
   are text too, and the comment is discarded, as any comment is.
-- Directly after a Blade comment, an `@` starts a directive. PHP removes comments first and then sees
-  the letter before the comment, so `b{{-- note --}}@endspaceless` is text in PHP and leaves the block
-  open. Put a newline or a space between a comment and a directive; then both agree.
+- Keep comments apart from directives. PHP removes a Blade comment and joins the text around it
+  before it looks for directives; oxblade does not. So `b{{-- note --}}@endspaceless` is text in PHP and
+  leaves the block open, while oxblade sees the directive. `@space{{-- note --}}less` is the directive
+  in PHP, and `@{{-- note --}}@spaceless` is an escaped `@` followed by text; oxblade sees broken
+  pieces and reports a template error. With a newline or a space between a comment and a directive,
+  both agree.
 - Inside an echo, the name is text: `{{ '@endspaceless' }}` inside a block renders `@endspaceless`.
 
 ## Blade inside a block

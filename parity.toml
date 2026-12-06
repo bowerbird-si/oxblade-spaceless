@@ -24,7 +24,7 @@ command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 113
+count = 118
 source = "self"
 
 [parity]
@@ -175,15 +175,18 @@ tests = [
 
 [[ability]]
 id = "directive-after-comment"
-upstream = "BladeCompiler: comments are removed before directives are found"
+upstream = "BladeCompiler: comments are removed and the text around them joined before directives are found"
 status = "diverged"
 core = false
-reason = "PHP removes Blade comments before it looks for directives, so a directive written directly after a comment is text there when a letter precedes the comment, and a block can be left open. oxblade recognises the directive after the comment's closing braces. Put a newline or a space between a comment and a directive and both agree."
+reason = "PHP removes Blade comments and joins the text around them before it looks for directives. A directive directly after a comment is text there when a letter precedes the comment, and a block can be left open; a comment inside a directive name or between the two @ of an escape disappears. oxblade recognises the directive after the comment's closing braces and keeps the pieces apart. Keep comments apart from directives and both agree."
 tests = [
   "crates/oxblade-spaceless/tests/conformance.rs::a_directive_after_a_comment_is_recognised",
   "conformance/cases/differences.json#directive-after-a-comment",
   "conformance/cases/differences.json#closer-after-a-comment",
   "conformance/cases/differences.json#opener-after-a-comment",
+  "conformance/cases/differences.json#comment-splitting-the-opener",
+  "conformance/cases/differences.json#comment-joining-an-escape",
+  "conformance/cases/differences.json#comment-splitting-both",
 ]
 
 [[ability]]

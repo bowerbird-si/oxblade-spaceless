@@ -219,6 +219,31 @@
             "buffers": 0
         },
         {
+            "id": "comment-splitting-the-opener",
+            "html": "<p></p>",
+            "buffers": 0
+        },
+        {
+            "id": "comment-joining-an-escape",
+            "html": "@spaceless<p> </p>",
+            "buffers": 0
+        },
+        {
+            "id": "comment-splitting-the-closer",
+            "html": "<p></p>",
+            "buffers": 0
+        },
+        {
+            "id": "comment-splitting-both",
+            "html": "<p></p>",
+            "buffers": 0
+        },
+        {
+            "id": "comment-joining-an-escape-block",
+            "html": "@spaceless<p></p>",
+            "buffers": -1
+        },
+        {
             "id": "closer-after-a-comment",
             "html": "<p> </p>b@endspaceless",
             "buffers": 1

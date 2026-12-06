@@ -194,7 +194,7 @@ after `@endspaceless`. That is a diverged row with its own fixture.
 
 Oracle: the kit's pinned image, PHP 8.4, `laravel/framework` pinned to 13.45.0 and
 hedronium/spaceless-blade v3.0.0, loaded through package discovery; the generator fails unless the
-provider was discovered and registered exactly the two directives. 113 cases in five groups. Each case
+provider was discovered and registered exactly the two directives. 118 cases in five groups. Each case
 runs in a fresh PHP process
 and a fresh Laravel CLI application with `LC_ALL=C`, a UTC timezone and a scratch `view.compiled` path
 (the provider's `boot()` resolves the compiler at boot). Views are written under a scratch location; the
@@ -247,7 +247,7 @@ Rows start `planned` and are promoted only with the tests named on them or with 
 | `provider-registration` | covered | yes | an app test renders through `SpacelessServiceProvider`, and `blade:check` passes the same template; the PHP fixtures come from the discovered provider |
 | `registration-conflict` | diverged | no | PHP replaces a directive registered again (`closer-registered-again`); a closer that is already another directive, an opener that closes another block or belongs to a region, is rejected at registration and the application fails to boot. `@spaceless` registered over an inline, function or block directive is replaced, as in PHP |
 | `package-discovery` | diverged | yes | Laravel for Rust has no package discovery: the app adds the provider |
-| `directive-after-comment` | diverged | no | a directive directly after a Blade comment: PHP removes comments first and sees the letter before it, oxblade sees the comment's closing braces (`directive-after-a-comment` and two more); bowerbird-si/oxblade#115 |
+| `directive-after-comment` | diverged | no | comments next to a directive: PHP removes the comment and joins the text around it, oxblade keeps the pieces apart (`directive-after-a-comment` and seven more); bowerbird-si/oxblade#115 |
 | `shared-closer` | diverged | no | a second block closing with `@endspaceless`: PHP keeps one handler per name, oxblade one per block (`other-block-shares-the-closer`, `spaceless-shares-the-other-closer`) |
 | `spaceless-unclosed` | diverged | no | a missing closer, or a closer in the `@else` branch that never runs: PHP leaves its buffers unbalanced; template error |
 | `endspaceless-unopened` | diverged | no | PHP closes a buffer it does not own; template error at the closer |
@@ -291,8 +291,11 @@ Each `diverged` row, for the README and the migration guide:
 - **A registration conflict is an error.** PHP replaces a directive registered again; a closer owned by
   another kind of directive is rejected, and the application fails to boot.
 - **Blocks that share a closer keep their own handlers**, where PHP keeps one handler per name.
-- **A directive directly after a Blade comment is a directive**, where PHP removes the comment first and
-  sees the letter before it.
+- **Comments do not join text around a directive**, where PHP removes the comment and joins the text
+  before it looks for directives.
+- **Blade's compiler replaces the first textual occurrence of a directive**, not the one it matched, in
+  PHP and in oxblade: `a@spaceless` followed by `@spaceless` on a later line turns the earlier text into
+  the directive (laravel/framework#62792).
 
 ## 5. Repository work
 

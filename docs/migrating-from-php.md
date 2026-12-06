@@ -83,11 +83,19 @@ PHP keeps one handler per directive name, owned by whichever package registered 
 directive closes with `@endspaceless` as well, one of the two blocks gets the other's closer. Here a
 registration may share a closer, and each block keeps its own handler, so both work as registered.
 
-### A directive directly after a comment
+### Comments next to directives
 
-PHP removes Blade comments before it looks for directives. A directive written directly after a
-comment, as in `b{{-- note --}}@endspaceless`, is text there and leaves the block open. oxblade
-recognises it. Put a newline or a space between a comment and a directive.
+PHP removes a Blade comment and joins the text around it before it looks for directives; oxblade does
+not. Three shapes differ:
+
+- a directive directly after a comment: `b{{-- note --}}@endspaceless` is text in PHP and leaves the
+  block open; oxblade sees the directive;
+- a comment inside a directive name: `@space{{-- note --}}less` is the directive in PHP; oxblade
+  reports a template error;
+- a comment between the two `@` of an escape: `@{{-- note --}}@spaceless` is an escaped `@` followed by
+  text in PHP; oxblade reports a template error.
+
+Keep comments apart from directives: with a newline or a space between them, both agree.
 
 ### A directive's name inside an echo
 

@@ -368,9 +368,35 @@ const SHARED_CLOSER: &[Difference] = &[
     },
 ];
 
-/// Laravel removes Blade comments before it looks for directives, so an `@` after a comment is seen
-/// after the letter before it. oxblade recognises the directive after the comment's closing braces.
+/// Laravel removes Blade comments before it looks for directives and joins the text around them, so an
+/// `@` after a comment is seen after the letter before it, and a comment inside a directive name or an
+/// escape vanishes. oxblade sees the comment's closing braces and keeps the pieces apart.
 const AFTER_COMMENT: &[Difference] = &[
+    Difference {
+        id: "comment-splitting-the-opener",
+        expected: Expected::Error(
+            ErrorKind::Parse,
+            "unexpected directive @endspaceless",
+            "@endspaceless",
+            "main:1:35",
+        ),
+    },
+    Difference {
+        id: "comment-joining-an-escape",
+        expected: Expected::Error(ErrorKind::Parse, "expected @endspaceless", "", "main:1:36"),
+    },
+    Difference {
+        id: "comment-splitting-the-closer",
+        expected: Expected::Error(ErrorKind::Parse, "expected @endspaceless", "", "main:1:48"),
+    },
+    Difference {
+        id: "comment-splitting-both",
+        expected: Expected::Html("@spaceless<p> </p>@endspaceless"),
+    },
+    Difference {
+        id: "comment-joining-an-escape-block",
+        expected: Expected::Html("@<p></p>"),
+    },
     Difference {
         id: "directive-after-a-comment",
         expected: Expected::Html("a<p></p>b"),
