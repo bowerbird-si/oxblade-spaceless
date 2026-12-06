@@ -108,10 +108,11 @@ Every deliberate difference is listed here, with its reason.
     the text around them before it looks for directives and their newlines; oxblade does not. So, in
     PHP, `b{{-- note --}}@endspaceless` is text and the block stays open, `@space{{-- note --}}less`
     is the directive, `@{{-- note --}}@spaceless` is an escaped `@` followed by text, and a comment
-    between a directive and its newline or inside its argument list simply disappears. oxblade treats
-    the first as a directive, sees broken pieces in the next two, adds a line for the newline case and
-    reports a syntax error inside an argument list. Keep comments on their own line, away from the
-    directives, their argument lists and their newlines; then both agree.
+    inside an argument list simply disappears. oxblade treats the first as a directive, sees broken
+    pieces in the next two and reports a syntax error inside an argument list. One newline case
+    differs too: in `@endspaceless\r{{-- note --}}\n` PHP joins the two newlines and drops them,
+    and oxblade keeps the `\n`. Keep comments on their own line, with whole line endings around
+    them, and never inside an argument list; then both agree.
 
 ## Installation and configuration
 

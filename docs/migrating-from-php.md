@@ -93,8 +93,9 @@ newlines; oxblade does not. Four shapes differ:
 - a comment inside a directive name: `@space{{-- note --}}less` is the directive in PHP. oxblade sees
   two pieces: the name without its end is text, and the closer is then a template error. With both
   names split, the whole block is literal text in oxblade;
-- a comment between the two `@` of an escape: `@{{-- note --}}@spaceless` is an escaped `@` followed by
-  text in PHP; oxblade reports a template error;
+- a comment between the two `@` of an escape: `@{{-- note --}}@spaceless<p> </p>` is an escaped `@`
+  followed by text in PHP, and a template error in oxblade. With a closer after it, PHP prints
+  `@spaceless<p></p>` and leaves the buffers unbalanced, and oxblade prints `@<p></p>`;
 - a comment between a directive and its newline, or inside its argument list: PHP drops the comment
   and goes on (`@endspaceless\r{{-- note --}}\n` drops one newline; `@spaceless(1 {{-- note --}} + 2)`
   is `@spaceless(1 + 2)`); oxblade adds a line in the first case and reports a syntax error in the
