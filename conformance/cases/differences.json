@@ -119,6 +119,20 @@
    "template": "@spaceless( <p> </p> @endspaceless"
   },
   {
+   "id": "closer-unclosed-parenthesis",
+   "template": "@spaceless()\n<p> </p>\n@endspaceless(\n"
+  },
+  {
+   "id": "other-block-shares-the-closer",
+   "template": "@other<p> </p>@endspaceless",
+   "php_shared_closer": "spaceless-registered-last"
+  },
+  {
+   "id": "spaceless-shares-the-other-closer",
+   "template": "@spaceless<p> </p>@endspaceless",
+   "php_shared_closer": "other-registered-last"
+  },
+  {
    "id": "parent-inside-the-block",
    "template": "@extends('layout')\n@section('content')\nA @spaceless <b>x</b> @parent <i>y</i> @endspaceless Z\n@endsection\n",
    "views": {

@@ -54,7 +54,8 @@ closed is an error too, where PHP gives the directive no argument and leaves the
 discards the expression without looking at it. The simplest fix is to drop the argument.
 
 The closer takes none: `@endspaceless(1)`, `@endspaceless (1)` and `@endspaceless()` are template
-errors. Write `@endspaceless`.
+errors. Write `@endspaceless`. A `(` that is never closed after either directive is a template error
+too, where PHP leaves it as text.
 
 ### Variables set inside a block
 
@@ -75,6 +76,12 @@ block ends with it. Declare it before the block:
 `@parent` written directly inside a block is a render error here: "@parent is not supported inside
 @spaceless". PHP keeps the parent's content there. Move `@parent` outside the block. A `@parent` inside a
 section that is opened and closed within the block works as in PHP.
+
+### A closer shared with another block
+
+PHP keeps one handler per directive name, owned by whichever package registered last. If another block
+directive closes with `@endspaceless` as well, one of the two blocks gets the other's closer. Here a
+registration may share a closer, and each block keeps its own handler, so both work as registered.
 
 ### A directive's name inside an echo
 

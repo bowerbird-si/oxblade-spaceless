@@ -37,6 +37,40 @@ fn a_taken_closing_name_is_rejected() {
 }
 
 #[test]
+fn a_closer_owned_by_a_function_directive_is_rejected() {
+    let builder = Environment::builder(MemoryLoader::new())
+        .directive_fn("endspaceless", |_, out, _| out.raw("taken"))
+        .unwrap();
+    let error = oxblade_spaceless::blade::register(builder)
+        .err()
+        .expect("`@endspaceless` is a function directive");
+    assert_eq!(error.kind, ErrorKind::Compile);
+    assert!(
+        error
+            .message
+            .contains("closing name `@endspaceless` is already a directive"),
+        "{error}"
+    );
+}
+
+#[test]
+fn a_closer_owned_by_an_include_alias_is_rejected() {
+    let builder = Environment::builder(MemoryLoader::new().view("partial", "<p>"))
+        .alias_include("partial", "endspaceless")
+        .unwrap();
+    let error = oxblade_spaceless::blade::register(builder)
+        .err()
+        .expect("`@endspaceless` is an include alias");
+    assert_eq!(error.kind, ErrorKind::Compile);
+    assert!(
+        error
+            .message
+            .contains("closing name `@endspaceless` is already a directive"),
+        "{error}"
+    );
+}
+
+#[test]
 fn an_opener_that_closes_another_block_is_rejected() {
     let error = oxblade_spaceless::blade::register(
         Environment::builder(MemoryLoader::new())

@@ -10,7 +10,7 @@
 use std::{collections::BTreeMap, path::PathBuf};
 
 use oxblade::{
-    engine::Environment,
+    engine::{Environment, EnvironmentBuilder},
     error::{ErrorKind, Result},
     loader::MemoryLoader,
     value::{Value, ValueMap},
@@ -142,6 +142,9 @@ enum Expected {
     Error(ErrorKind, &'static str, &'static str, &'static str),
     /// `blade::register` fails with a message holding this, because another directive owns a name.
     Rejected(&'static str),
+    /// A second block directive closes with `@endspaceless` too, registered after (`other_last` is
+    /// true) or before the package. The registration is accepted and the template renders `html`.
+    SharedCloser { other_last: bool, html: &'static str },
 }
 
 /// A case in `differences` and what the port does with it.
@@ -284,6 +287,11 @@ const CLOSER_ARGUMENTS: &[Difference] = &[
             "main:3:15",
         ),
     },
+    // PHP finds no closing parenthesis after the closer: the `(` is literal text.
+    Difference {
+        id: "closer-unclosed-parenthesis",
+        expected: Expected::Error(ErrorKind::Lex, "unclosed directive arguments", "(", "main:3:14"),
+    },
 ];
 
 const UNPARSABLE_ARGUMENTS: &[Difference] = &[
@@ -341,6 +349,25 @@ const REGISTRATION_CONFLICT: &[Difference] = &[Difference {
     expected: Expected::Rejected("closing name `@endspaceless` is already a directive"),
 }];
 
+/// PHP keeps one handler per directive name, owned by whoever registered last. oxblade lets blocks share
+/// a closer, and each keeps its own handler.
+const SHARED_CLOSER: &[Difference] = &[
+    Difference {
+        id: "other-block-shares-the-closer",
+        expected: Expected::SharedCloser {
+            other_last: false,
+            html: "[other]<p> </p>",
+        },
+    },
+    Difference {
+        id: "spaceless-shares-the-other-closer",
+        expected: Expected::SharedCloser {
+            other_last: true,
+            html: "<p></p>",
+        },
+    },
+];
+
 /// Every difference, by the row of `parity.toml` it proves. The tests below and the accounting test
 /// read this one table.
 const DIFFERENCE_ROWS: &[&[Difference]] = &[
@@ -357,6 +384,7 @@ const DIFFERENCE_ROWS: &[&[Difference]] = &[
     ECHO_TEXT,
     PARENT,
     REGISTRATION_CONFLICT,
+    SHARED_CLOSER,
 ];
 
 fn loader(case: &Case) -> MemoryLoader {
@@ -381,6 +409,31 @@ fn assert_differences(row: &[Difference]) {
                     .err()
                     .unwrap_or_else(|| panic!("case {id}: the registration was accepted"));
                 assert!(error.message.contains(message), "case {id}: {error}");
+            }
+            Expected::SharedCloser { other_last, html } => {
+                // The other block keeps its body as it is and marks it.
+                let register_other = |builder: EnvironmentBuilder<MemoryLoader>| {
+                    builder
+                        .block_directive_fn("other", "endspaceless", |_, body, out, _| {
+                            out.raw("[other]")?;
+                            out.raw(body.as_str())
+                        })
+                        .expect("the other block registers")
+                };
+                let builder = Environment::builder(loader(&case));
+                let builder = if *other_last {
+                    register_other(
+                        oxblade_spaceless::blade::register(builder).expect("the package registers first"),
+                    )
+                } else {
+                    oxblade_spaceless::blade::register(register_other(builder))
+                        .expect("a shared closer is accepted")
+                };
+                let env = builder.build();
+                match env.render_json("main", &case.data) {
+                    Ok(rendered) => assert_eq!(rendered, *html, "case {id}"),
+                    Err(error) => panic!("case {id}: {error}, expected {html:?}"),
+                }
             }
             Expected::Html(expected) => match render(&case) {
                 Ok(html) => assert_eq!(html, *expected, "case {id}"),
@@ -521,6 +574,11 @@ fn parent_inside_the_block_is_an_error() {
 #[test]
 fn registration_conflict_is_rejected() {
     assert_differences(REGISTRATION_CONFLICT);
+}
+
+#[test]
+fn a_shared_closer_keeps_each_blocks_own_handler() {
+    assert_differences(SHARED_CLOSER);
 }
 
 /// Runs every difference's assertion from the one table, then checks that the table and the fixtures

@@ -63,5 +63,9 @@ rejected, and the application fails to boot with oxblade's message, in three cas
 
 Registering `@spaceless` over an earlier inline, function or block directive replaces it, as in PHP.
 
+A block directive that closes with `@endspaceless` too is accepted: in PHP one handler owns a directive
+name, whoever registered last, so the two blocks would share or lose their closer. Here each block keeps
+its own handler.
+
 Outside Laravel, `oxblade_spaceless::blade::register` returns oxblade's error instead of failing boot,
 in the same three cases.

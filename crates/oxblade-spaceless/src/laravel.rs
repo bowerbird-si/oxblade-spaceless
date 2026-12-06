@@ -17,6 +17,8 @@ use oxblade_laravel::try_register_blade_extensions;
 /// another directive (an inline or function directive, an include alias, a region's closer), when
 /// `@spaceless` already closes another block directive, or when `@spaceless` belongs to a region.
 /// Registering `@spaceless` over an earlier inline, function or block directive replaces it, as in PHP.
+/// A block directive that closes with `@endspaceless` too is accepted, and each block keeps its own
+/// handler; PHP would keep one handler for the name.
 ///
 /// ```
 /// use oxblade_laravel::{BladeEngine, BladeServiceProvider};

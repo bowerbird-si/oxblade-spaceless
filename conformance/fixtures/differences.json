@@ -214,6 +214,21 @@
             "buffers": 0
         },
         {
+            "id": "closer-unclosed-parenthesis",
+            "html": "<p></p>\n(\n",
+            "buffers": 0
+        },
+        {
+            "id": "other-block-shares-the-closer",
+            "html": "<p></p>",
+            "buffers": 0
+        },
+        {
+            "id": "spaceless-shares-the-other-closer",
+            "html": "[other]<p> </p>",
+            "buffers": 0
+        },
+        {
             "id": "parent-inside-the-block",
             "html": "A  <b>x</b> <u>BASE</u> <i>y</i>  Z\n",
             "buffers": 0

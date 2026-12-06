@@ -164,15 +164,20 @@ PHP discards the expression without looking at it.
 The closer takes no arguments. `@endspaceless(1)`, `@endspaceless (1)` and `@endspaceless()` are
 template errors.
 
+A `(` that is never closed, after the opener or the closer, is a template error as well. PHP gives the
+directive no argument and leaves the parenthesis in the output as text.
+
 ## When it is text
 
 - Directive names are case-sensitive: `@Spaceless` is text.
 - `@@spaceless` prints `@spaceless`.
-- An `@` right after a letter, digit or underscore does not start a directive, so `a@spaceless` on
-  its own is text. Do not rely on that in running text: Blade's compiler replaces the first occurrence
-  of a directive's text, so when `@spaceless` appears later in the template directly before a newline,
-  an earlier `a@spaceless` becomes the directive. PHP's Blade does the same.
-- Inside `@verbatim` and inside Blade comments, both directives are text.
+- An `@` right after an ASCII letter, digit or underscore does not start a directive, so `a@spaceless`
+  on its own is text. After any other character, including a letter outside ASCII such as the `é` in
+  `é@spaceless`, it does. Do not rely on the first rule in running text: Blade's compiler replaces the
+  first occurrence of a directive's text, so when `@spaceless` appears later in the template directly
+  before a newline, an earlier `a@spaceless` becomes the directive. PHP's Blade does the same.
+- Inside `@verbatim` both directives are text, and the text is rendered. Inside a Blade comment they
+  are text too, and the comment is discarded, as any comment is.
 - Inside an echo, the name is text: `{{ '@endspaceless' }}` inside a block renders `@endspaceless`.
 
 ## Blade inside a block

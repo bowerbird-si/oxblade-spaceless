@@ -108,6 +108,21 @@ if ($case['php_registers_closer_again'] ?? false) {
     // handler is deliberately different, so the output shows which of the two ran.
     Blade::directive('endspaceless', static fn () => "<?php echo '[replacement]' . ob_get_clean(); ?>");
 }
+$shared = $case['php_shared_closer'] ?? null;
+if ($shared !== null) {
+    // A second block directive with the same closer. Blade keeps one handler per directive name: the package
+    // that registers last owns @endspaceless, whichever block it closes.
+    $other = static fn () => "<?php echo '[other]' . ob_get_clean(); ?>";
+    $spaceless = static fn () => "<?php echo preg_replace('/>\\s+</', '><', ob_get_clean()); ?>";
+    Blade::directive('other', static fn () => '<?php ob_start() ?>');
+    if ($shared === 'spaceless-registered-last') {
+        Blade::directive('endspaceless', $other);
+        Blade::directive('endspaceless', $spaceless);
+    } else {
+        Blade::directive('endspaceless', $spaceless);
+        Blade::directive('endspaceless', $other);
+    }
+}
 $write('main', $case['template']);
 View::addLocation($scratch . '/views');
 

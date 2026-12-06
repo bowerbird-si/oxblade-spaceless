@@ -194,7 +194,7 @@ after `@endspaceless`. That is a diverged row with its own fixture.
 
 Oracle: the kit's pinned image, PHP 8.4, `laravel/framework` pinned to 13.45.0 and
 hedronium/spaceless-blade v3.0.0, loaded through package discovery; the generator fails unless the
-provider was discovered and registered exactly the two directives. 107 cases in five groups. Each case
+provider was discovered and registered exactly the two directives. 110 cases in five groups. Each case
 runs in a fresh PHP process
 and a fresh Laravel CLI application with `LC_ALL=C`, a UTC timezone and a scratch `view.compiled` path
 (the provider's `boot()` resolves the compiler at boot). Views are written under a scratch location; the
@@ -247,6 +247,7 @@ Rows start `planned` and are promoted only with the tests named on them or with 
 | `provider-registration` | covered | yes | an app test renders through `SpacelessServiceProvider`, and `blade:check` passes the same template; the PHP fixtures come from the discovered provider |
 | `registration-conflict` | diverged | no | PHP replaces a directive registered again (`closer-registered-again`); a closer that is already another directive, an opener that closes another block or belongs to a region, is rejected at registration and the application fails to boot. `@spaceless` registered over an inline, function or block directive is replaced, as in PHP |
 | `package-discovery` | diverged | yes | Laravel for Rust has no package discovery: the app adds the provider |
+| `shared-closer` | diverged | no | a second block closing with `@endspaceless`: PHP keeps one handler per name, oxblade one per block (`other-block-shares-the-closer`, `spaceless-shares-the-other-closer`) |
 | `spaceless-unclosed` | diverged | no | a missing closer, or a closer in the `@else` branch that never runs: PHP leaves its buffers unbalanced; template error |
 | `endspaceless-unopened` | diverged | no | PHP closes a buffer it does not own; template error at the closer |
 | `block-across-control-flow` | diverged | no | opened in one `@if` branch and closed in another, an opener in each branch and one closer after `@endif`, or opened in a `@foreach` and closed after `@endforeach`: PHP balances the buffers; template error at the boundary |
@@ -263,7 +264,7 @@ Rows start `planned` and are promoted only with the tests named on them or with 
 The design PR lists every row with the tests and cases that will prove it. Each fixture id is accounted for
 exactly once: by the group test that compares it, or by the diverged test that states its exact HTML or
 its diagnostic (kind, message and the source span). Once those tests pass the level is `full`: 9 covered,
-14 diverged, 0 planned. Coverage is 9 of 23 rows (39%), under the tracker's bar.
+15 diverged, 0 planned. Coverage is 9 of 24 rows (38%), under the tracker's bar.
 
 ### 4.2 Differences from PHP
 
@@ -288,6 +289,7 @@ Each `diverged` row, for the README and the migration guide:
 - **No package discovery.** Add `SpacelessServiceProvider` to the app's providers.
 - **A registration conflict is an error.** PHP replaces a directive registered again; a closer owned by
   another kind of directive is rejected, and the application fails to boot.
+- **Blocks that share a closer keep their own handlers**, where PHP keeps one handler per name.
 
 ## 5. Repository work
 

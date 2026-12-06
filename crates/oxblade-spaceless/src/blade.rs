@@ -32,7 +32,9 @@ const END_DIRECTIVE: &str = "endspaceless";
 /// function directive, an include alias, a region's closer), when `@spaceless` already closes another
 /// block directive, or when `@spaceless` belongs to a region; the builder is consumed.
 /// PHP replaces a directive that is registered again, whatever its kind. Registering `@spaceless` over
-/// an earlier inline, function or block directive replaces it, as in PHP.
+/// an earlier inline, function or block directive replaces it, as in PHP. Another block directive may
+/// close with `@endspaceless` too; each block then keeps its own handler, where PHP would keep one
+/// handler for the name.
 ///
 /// ```
 /// use oxblade::engine::Environment;

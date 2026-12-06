@@ -24,7 +24,7 @@ command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 107
+count = 110
 source = "self"
 
 [parity]
@@ -156,7 +156,21 @@ tests = [
   "crates/oxblade-spaceless/tests/blade.rs::registering_again_replaces_the_directive",
   "crates/oxblade-spaceless/tests/blade.rs::an_opener_owned_by_a_region_is_rejected",
   "crates/oxblade-spaceless/tests/blade.rs::a_closer_owned_by_a_region_is_rejected",
+  "crates/oxblade-spaceless/tests/blade.rs::a_closer_owned_by_a_function_directive_is_rejected",
+  "crates/oxblade-spaceless/tests/blade.rs::a_closer_owned_by_an_include_alias_is_rejected",
   "crates/oxblade-spaceless/tests/laravel.rs::registration_conflict_fails_boot",
+]
+
+[[ability]]
+id = "shared-closer"
+upstream = "Blade::directive: one handler per directive name, owned by whoever registered last"
+status = "diverged"
+core = false
+reason = "PHP keeps one handler per directive name. A second block that closes with @endspaceless takes over that closer, or has its own taken over, depending on which package registered last. oxblade lets block directives share a closer, and each block keeps its own handler."
+tests = [
+  "crates/oxblade-spaceless/tests/conformance.rs::a_shared_closer_keeps_each_blocks_own_handler",
+  "conformance/cases/differences.json#other-block-shares-the-closer",
+  "conformance/cases/differences.json#spaceless-shares-the-other-closer",
 ]
 
 [[ability]]
@@ -231,14 +245,15 @@ tests = [
 
 [[ability]]
 id = "directive-closer-arguments"
-upstream = "@endspaceless($expression): arguments on the closer are ignored"
+upstream = "@endspaceless($expression), and @endspaceless( that is never closed: argument text on the closer"
 status = "diverged"
 core = false
-reason = "The closer takes no argument, not even empty parentheses: a template error at the parentheses. PHP ignores them."
+reason = "The closer takes no argument, not even empty parentheses: a template error at the parentheses, which PHP ignores. A parenthesis that is never closed after the closer is a template error too, where PHP leaves it as text."
 tests = [
   "crates/oxblade-spaceless/tests/conformance.rs::closer_arguments_are_rejected",
   "conformance/cases/differences.json#closer-with-arguments",
   "conformance/cases/differences.json#closer-empty-parentheses",
+  "conformance/cases/differences.json#closer-unclosed-parenthesis",
 ]
 
 [[ability]]
