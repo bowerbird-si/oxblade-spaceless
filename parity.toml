@@ -24,7 +24,7 @@ command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 105
+count = 106
 source = "self"
 
 [parity]
@@ -127,12 +127,11 @@ tests = [
 
 [[ability]]
 id = "provider-registration"
-upstream = "SpacelessBladeProvider::boot() registers both directives"
+upstream = "SpacelessBladeProvider::boot() registers both directives with Blade::directive"
 status = "covered"
 core = true
 tests = [
   "crates/oxblade-spaceless/tests/laravel.rs::provider_registers_the_directives",
-  "crates/oxblade-spaceless/tests/laravel.rs::registration_conflict_fails_boot",
 ]
 
 [[ability]]
@@ -146,11 +145,24 @@ tests = [
 ]
 
 [[ability]]
+id = "registration-conflict"
+upstream = "Blade::directive: a directive registered again replaces the earlier one"
+status = "diverged"
+core = false
+reason = "PHP replaces a directive that is registered again. oxblade rejects a registration whose closer is already another kind of directive, so an application that adds a second @endspaceless fails to boot; registering @spaceless again replaces it, as in PHP."
+tests = [
+  "crates/oxblade-spaceless/tests/conformance.rs::registration_conflict_is_rejected",
+  "conformance/cases/differences.json#closer-registered-again",
+  "crates/oxblade-spaceless/tests/blade.rs::registering_again_replaces_the_directive",
+  "crates/oxblade-spaceless/tests/laravel.rs::registration_conflict_fails_boot",
+]
+
+[[ability]]
 id = "spaceless-unclosed"
 upstream = "@spaceless without @endspaceless, or with a closer that never runs"
 status = "diverged"
 core = false
-reason = "PHP returns the block uncollapsed, loses what was rendered before it and leaves an output buffer open. Here it is a template error."
+reason = "PHP leaves its output buffers unbalanced: the block comes back uncollapsed and what was rendered before it stays in an open buffer. Here it is a template error."
 tests = [
   "crates/oxblade-spaceless/tests/conformance.rs::unclosed_block_is_a_template_error",
   "conformance/cases/differences.json#unclosed-at-end",
@@ -162,7 +174,7 @@ id = "endspaceless-unopened"
 upstream = "@endspaceless without @spaceless"
 status = "diverged"
 core = false
-reason = "PHP closes the view's own buffer and loses the rest of the view. Here it is a template error at the closer."
+reason = "PHP closes an output buffer it does not own and renders on with the buffers unbalanced. Here it is a template error at the closer."
 tests = [
   "crates/oxblade-spaceless/tests/conformance.rs::unopened_closer_is_a_template_error",
   "conformance/cases/differences.json#unopened-with-text-around",
@@ -240,10 +252,10 @@ tests = [
 
 [[ability]]
 id = "directive-opener-arguments-fail-to-check-or-evaluate"
-upstream = "@spaceless(1 / 0), @spaceless($missing): PHP never evaluates the expression"
+upstream = "@spaceless(1 / 0) and an argument naming a binding that does not exist: PHP never evaluates the expression"
 status = "diverged"
 core = false
-reason = "oxblade evaluates the opener's arguments and the checker checks them, so both fail here. PHP discards the expression at compile time."
+reason = "oxblade evaluates the opener's arguments and the checker checks them: a literal division by zero fails both. PHP discards the expression at compile time."
 tests = [
   "crates/oxblade-spaceless/tests/conformance.rs::opener_arguments_are_checked_and_evaluated",
   "conformance/cases/differences.json#opener-argument-divides-by-zero",

@@ -6,9 +6,16 @@ use oxblade_laravel::try_register_blade_extensions;
 
 /// Registers `@spaceless` and `@endspaceless` with the application's Blade engine.
 ///
-/// Add it to the application's providers, as you add any provider; Laravel for Rust has no package
-/// discovery. A registration that oxblade rejects, because another registration owns one of the two
-/// directive names, stops the application from booting with oxblade's message.
+/// PHP equivalent: `SpacelessBladeProvider::boot()` in hedronium/spaceless-blade, which Composer and
+/// Laravel discover by themselves. Add this provider to the application's providers; Laravel for Rust
+/// has no package discovery.
+///
+/// # Name conflicts
+///
+/// PHP replaces a directive that is registered again. Here, when another registration already owns
+/// `@endspaceless` as another kind of directive, oxblade rejects the registration and the application
+/// fails to boot with oxblade's message. A second registration of `@spaceless` replaces the first, as
+/// in PHP.
 ///
 /// ```
 /// use oxblade_laravel::{BladeEngine, BladeServiceProvider};

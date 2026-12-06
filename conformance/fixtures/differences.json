@@ -204,6 +204,11 @@
             "error": "ParseError"
         },
         {
+            "id": "closer-registered-again",
+            "html": "<p></p>\n",
+            "buffers": 0
+        },
+        {
             "id": "parent-inside-the-block",
             "html": "A  <b>x</b> <u>BASE</u> <i>y</i>  Z\n",
             "buffers": 0

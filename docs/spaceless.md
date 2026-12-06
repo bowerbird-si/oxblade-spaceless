@@ -150,9 +150,14 @@ The opener accepts arguments and ignores them:
 @spaceless(n + 1)
 ```
 
-The arguments must be Rust expressions that the checker accepts and that evaluate. An argument that does
-not parse, such as `@spaceless(1 +)` or `@spaceless($x)`, or that fails to check or evaluate, such as
-`@spaceless(1 / 0)` or `@spaceless($missing)`, is an error.
+The arguments must be Rust expressions, and each is checked and evaluated:
+
+- one that does not parse, such as `@spaceless(1 +)` or `@spaceless($x)`, is a template error;
+- one the checker rejects, such as `@spaceless(1 / 0)`, fails `blade:check` and the render;
+- one that names a binding that does not exist, such as `@spaceless(missing)`, fails the render;
+  `blade:check` reports it as unchecked.
+
+PHP discards the expression without looking at it.
 
 The closer takes no arguments. `@endspaceless(1)`, `@endspaceless (1)` and `@endspaceless()` are
 template errors.

@@ -140,31 +140,268 @@ enum Expected {
     /// The error kind, a part of its message, the source text at the error's span, and where the
     /// message places it (`view:line:column`).
     Error(ErrorKind, &'static str, &'static str, &'static str),
+    /// `blade::register` fails with a message holding this, because another directive owns a name.
+    Rejected(&'static str),
 }
 
-fn assert_difference(id: &str, expected: Expected) {
-    let case = case(DIFFERENCES, id);
-    match (render(&case), expected) {
-        (Ok(html), Expected::Html(expected)) => assert_eq!(html, expected, "case {id}"),
-        (Err(error), Expected::Error(kind, message, at, location)) => {
-            assert_eq!(error.kind, kind, "case {id}: {error}");
-            assert!(error.message.contains(message), "case {id}: {error}");
-            let placed = format!(" at {location}");
-            assert!(
-                error.to_string().contains(&placed),
-                "case {id}: not at {location}: {error}"
-            );
-            let span = error
-                .span
-                .unwrap_or_else(|| panic!("case {id}: no source span in {error}"));
-            let range = span.start as usize..span.end as usize;
-            let found = sources(&case)
-                .iter()
-                .any(|(_, source)| source.get(range.clone()) == Some(at));
-            assert!(found, "case {id}: {at:?} is not at the span of: {error}");
+/// A case in `differences` and what the port does with it.
+struct Difference {
+    id: &'static str,
+    expected: Expected,
+}
+
+/// PHP leaves its output buffers unbalanced; here the template fails to compile.
+const UNCLOSED: &[Difference] = &[
+    // A missing closer is reported at the end of the view, with the opener's position as help.
+    Difference {
+        id: "unclosed-at-end",
+        expected: Expected::Error(ErrorKind::Parse, "expected @endspaceless", "", "main:4:1"),
+    },
+    Difference {
+        id: "unclosed-with-text-after",
+        expected: Expected::Error(ErrorKind::Parse, "expected @endspaceless", "", "main:5:1"),
+    },
+    Difference {
+        id: "nested-unclosed-inner",
+        expected: Expected::Error(ErrorKind::Parse, "expected @endspaceless", "", "main:5:1"),
+    },
+    // The closer sits in the branch that never runs: the error is at the branch's boundary.
+    Difference {
+        id: "closed-in-the-else-branch",
+        expected: Expected::Error(ErrorKind::Parse, "expected @endspaceless", "@else", "main:1:23"),
+    },
+];
+
+const UNOPENED: &[Difference] = &[
+    Difference {
+        id: "unopened-with-text-around",
+        expected: Expected::Error(
+            ErrorKind::Parse,
+            "unexpected directive @endspaceless",
+            "@endspaceless",
+            "main:2:1",
+        ),
+    },
+    Difference {
+        id: "unopened-alone",
+        expected: Expected::Error(
+            ErrorKind::Parse,
+            "unexpected directive @endspaceless",
+            "@endspaceless",
+            "main:1:1",
+        ),
+    },
+];
+
+/// PHP balances the buffers; here the block must close inside its branch or iteration.
+const ACROSS_CONTROL_FLOW: &[Difference] = &[
+    Difference {
+        id: "opened-and-closed-in-separate-branches",
+        expected: Expected::Error(ErrorKind::Parse, "expected @endspaceless", "@endif", "main:1:24"),
+    },
+    Difference {
+        id: "opened-in-a-loop-closed-after",
+        expected: Expected::Error(
+            ErrorKind::Parse,
+            "expected @endspaceless",
+            "@endforeach",
+            "main:1:34",
+        ),
+    },
+    Difference {
+        id: "opened-in-each-branch-closed-after",
+        expected: Expected::Error(ErrorKind::Parse, "expected @endspaceless", "@else", "main:1:25"),
+    },
+];
+
+const ACROSS_VIEWS: &[Difference] = &[
+    // The opener's view ends without the closer.
+    Difference {
+        id: "opened-and-closed-in-included-views",
+        expected: Expected::Error(ErrorKind::Parse, "expected @endspaceless", "", "start:2:6"),
+    },
+];
+
+const CROSSES_CAPTURE: &[Difference] = &[
+    Difference {
+        id: "crosses-a-push",
+        expected: Expected::Error(
+            ErrorKind::Parse,
+            "expected @endpush",
+            "@endspaceless",
+            "main:1:52",
+        ),
+    },
+    Difference {
+        id: "crosses-a-section",
+        expected: Expected::Error(
+            ErrorKind::Parse,
+            "expected @endsection",
+            "@endspaceless",
+            "main:1:37",
+        ),
+    },
+];
+
+const EXITED_EARLY: &[Difference] = &[
+    // @break exits the loop after the directive has written what was rendered so far.
+    Difference {
+        id: "break-inside",
+        expected: Expected::Html("before  <b>x</b><i>y</i>  after"),
+    },
+    // @continue advances to the next iteration the same way.
+    Difference {
+        id: "continue-inside",
+        expected: Expected::Html("<b>1</b><i>y</i>   <b>2</b><i>y</i>  after"),
+    },
+];
+
+const CLOSER_ARGUMENTS: &[Difference] = &[
+    Difference {
+        id: "closer-with-arguments",
+        expected: Expected::Error(
+            ErrorKind::Parse,
+            "block closing directive does not accept arguments",
+            "1, 2",
+            "main:3:15",
+        ),
+    },
+    Difference {
+        id: "closer-with-space-then-arguments",
+        expected: Expected::Error(
+            ErrorKind::Parse,
+            "block closing directive does not accept arguments",
+            "1",
+            "main:3:16",
+        ),
+    },
+    Difference {
+        id: "closer-empty-parentheses",
+        expected: Expected::Error(
+            ErrorKind::Parse,
+            "block closing directive does not accept arguments",
+            "",
+            "main:3:15",
+        ),
+    },
+];
+
+const UNPARSABLE_ARGUMENTS: &[Difference] = &[
+    // The span is the position where an expression was expected, just after `1 `.
+    Difference {
+        id: "opener-argument-the-parser-rejects",
+        expected: Expected::Error(ErrorKind::Syntax, "expected an expression", "", "main:1:15"),
+    },
+    Difference {
+        id: "opener-argument-php-variable",
+        expected: Expected::Error(ErrorKind::Syntax, "expected an expression", "$", "main:1:12"),
+    },
+];
+
+const EVALUATED_ARGUMENTS: &[Difference] = &[
+    Difference {
+        id: "opener-argument-divides-by-zero",
+        expected: Expected::Error(ErrorKind::Render, "division by zero", "1 / 0", "main:1:14"),
+    },
+    Difference {
+        id: "opener-argument-missing-variable",
+        expected: Expected::Error(ErrorKind::Render, "`missing`", "missing", "main:1:14"),
+    },
+];
+
+const BINDING: &[Difference] = &[Difference {
+    id: "binding-made-inside-the-block",
+    expected: Expected::Error(ErrorKind::Render, "`msg`", "msg", "main:1:57"),
+}];
+
+const ECHO_TEXT: &[Difference] = &[Difference {
+    id: "directive-text-inside-an-echo",
+    expected: Expected::Html("<div>@endspaceless </div>\n"),
+}];
+
+const PARENT: &[Difference] = &[Difference {
+    id: "parent-inside-the-block",
+    expected: Expected::Error(
+        ErrorKind::Render,
+        "@parent is not supported inside @spaceless",
+        "@spaceless <b>x</b> @parent <i>y</i> @endspaceless",
+        "main:3:3",
+    ),
+}];
+
+/// PHP replaces a directive that is registered again; here a closer owned by another directive is
+/// rejected.
+const REGISTRATION_CONFLICT: &[Difference] = &[Difference {
+    id: "closer-registered-again",
+    expected: Expected::Rejected("closing name `@endspaceless` is already a directive"),
+}];
+
+/// Every difference, by the row of `parity.toml` it proves. The tests below and the accounting test
+/// read this one table.
+const DIFFERENCE_ROWS: &[&[Difference]] = &[
+    UNCLOSED,
+    UNOPENED,
+    ACROSS_CONTROL_FLOW,
+    ACROSS_VIEWS,
+    CROSSES_CAPTURE,
+    EXITED_EARLY,
+    CLOSER_ARGUMENTS,
+    UNPARSABLE_ARGUMENTS,
+    EVALUATED_ARGUMENTS,
+    BINDING,
+    ECHO_TEXT,
+    PARENT,
+    REGISTRATION_CONFLICT,
+];
+
+fn loader(case: &Case) -> MemoryLoader {
+    let mut loader = MemoryLoader::new();
+    for (name, source) in sources(case) {
+        loader = loader.view(name, source);
+    }
+    loader
+}
+
+fn assert_differences(row: &[Difference]) {
+    for difference in row {
+        let id = difference.id;
+        let case = case(DIFFERENCES, id);
+        match &difference.expected {
+            Expected::Rejected(message) => {
+                // Another kind of directive owns the closer before the package registers.
+                let taken = Environment::builder(loader(&case))
+                    .directive("endspaceless", "taken")
+                    .expect("an inline directive takes the name");
+                let error = oxblade_spaceless::blade::register(taken)
+                    .err()
+                    .unwrap_or_else(|| panic!("case {id}: the registration was accepted"));
+                assert!(error.message.contains(message), "case {id}: {error}");
+            }
+            Expected::Html(expected) => match render(&case) {
+                Ok(html) => assert_eq!(html, *expected, "case {id}"),
+                Err(error) => panic!("case {id}: {error}, expected {expected:?}"),
+            },
+            Expected::Error(kind, message, at, location) => match render(&case) {
+                Ok(html) => panic!("case {id}: rendered {html:?}, expected an error"),
+                Err(error) => {
+                    assert_eq!(error.kind, *kind, "case {id}: {error}");
+                    assert!(error.message.contains(message), "case {id}: {error}");
+                    let placed = format!(" at {location}");
+                    assert!(
+                        error.to_string().contains(&placed),
+                        "case {id}: not at {location}: {error}"
+                    );
+                    let span = error
+                        .span
+                        .unwrap_or_else(|| panic!("case {id}: no source span in {error}"));
+                    let range = span.start as usize..span.end as usize;
+                    let found = sources(&case)
+                        .iter()
+                        .any(|(_, source)| source.get(range.clone()) == Some(*at));
+                    assert!(found, "case {id}: {at:?} is not at the span of: {error}");
+                }
+            },
         }
-        (Ok(html), Expected::Error(..)) => panic!("case {id}: rendered {html:?}, expected an error"),
-        (Err(error), Expected::Html(expected)) => panic!("case {id}: {error}, expected {expected:?}"),
     }
 }
 
@@ -218,243 +455,114 @@ fn directives_matches_php() {
 
 #[test]
 fn unclosed_block_is_a_template_error() {
-    // A missing closer is reported at the end of the view, with the opener's position as help.
-    assert_difference(
-        "unclosed-at-end",
-        Expected::Error(ErrorKind::Parse, "expected @endspaceless", "", "main:4:1"),
-    );
-    assert_difference(
-        "unclosed-with-text-after",
-        Expected::Error(ErrorKind::Parse, "expected @endspaceless", "", "main:5:1"),
-    );
-    assert_difference(
-        "nested-unclosed-inner",
-        Expected::Error(ErrorKind::Parse, "expected @endspaceless", "", "main:5:1"),
-    );
-    // The closer sits in the branch that never runs: the error is at the branch's boundary.
-    assert_difference(
-        "closed-in-the-else-branch",
-        Expected::Error(ErrorKind::Parse, "expected @endspaceless", "@else", "main:1:23"),
-    );
+    assert_differences(UNCLOSED);
 }
 
 #[test]
 fn unopened_closer_is_a_template_error() {
-    assert_difference(
-        "unopened-with-text-around",
-        Expected::Error(
-            ErrorKind::Parse,
-            "unexpected directive @endspaceless",
-            "@endspaceless",
-            "main:2:1",
-        ),
-    );
-    assert_difference(
-        "unopened-alone",
-        Expected::Error(
-            ErrorKind::Parse,
-            "unexpected directive @endspaceless",
-            "@endspaceless",
-            "main:1:1",
-        ),
-    );
+    assert_differences(UNOPENED);
 }
 
 #[test]
 fn block_across_control_flow_is_a_template_error() {
-    // PHP balances the buffers in all three; here the block must close inside its branch or iteration.
-    assert_difference(
-        "opened-and-closed-in-separate-branches",
-        Expected::Error(ErrorKind::Parse, "expected @endspaceless", "@endif", "main:1:24"),
-    );
-    assert_difference(
-        "opened-in-a-loop-closed-after",
-        Expected::Error(
-            ErrorKind::Parse,
-            "expected @endspaceless",
-            "@endforeach",
-            "main:1:34",
-        ),
-    );
-    assert_difference(
-        "opened-in-each-branch-closed-after",
-        Expected::Error(ErrorKind::Parse, "expected @endspaceless", "@else", "main:1:25"),
-    );
+    assert_differences(ACROSS_CONTROL_FLOW);
 }
 
 #[test]
 fn block_across_views_is_a_template_error() {
-    // The opener's view ends without the closer.
-    assert_difference(
-        "opened-and-closed-in-included-views",
-        Expected::Error(ErrorKind::Parse, "expected @endspaceless", "", "start:2:6"),
-    );
+    assert_differences(ACROSS_VIEWS);
 }
 
 #[test]
 fn block_crossing_another_capture_is_a_template_error() {
-    assert_difference(
-        "crosses-a-push",
-        Expected::Error(
-            ErrorKind::Parse,
-            "expected @endpush",
-            "@endspaceless",
-            "main:1:52",
-        ),
-    );
-    assert_difference(
-        "crosses-a-section",
-        Expected::Error(
-            ErrorKind::Parse,
-            "expected @endsection",
-            "@endspaceless",
-            "main:1:37",
-        ),
-    );
+    assert_differences(CROSSES_CAPTURE);
 }
 
 #[test]
 fn break_and_continue_forward_the_partial_body() {
-    // @break exits the loop after the directive has written what was rendered so far.
-    assert_difference("break-inside", Expected::Html("before  <b>x</b><i>y</i>  after"));
-    // @continue advances to the next iteration the same way.
-    assert_difference(
-        "continue-inside",
-        Expected::Html("<b>1</b><i>y</i>   <b>2</b><i>y</i>  after"),
-    );
+    assert_differences(EXITED_EARLY);
 }
 
 #[test]
 fn closer_arguments_are_rejected() {
-    assert_difference(
-        "closer-with-arguments",
-        Expected::Error(
-            ErrorKind::Parse,
-            "block closing directive does not accept arguments",
-            "1, 2",
-            "main:3:15",
-        ),
-    );
-    assert_difference(
-        "closer-with-space-then-arguments",
-        Expected::Error(
-            ErrorKind::Parse,
-            "block closing directive does not accept arguments",
-            "1",
-            "main:3:16",
-        ),
-    );
-    assert_difference(
-        "closer-empty-parentheses",
-        Expected::Error(
-            ErrorKind::Parse,
-            "block closing directive does not accept arguments",
-            "",
-            "main:3:15",
-        ),
-    );
+    assert_differences(CLOSER_ARGUMENTS);
 }
 
 #[test]
 fn unparsable_opener_arguments_are_rejected() {
-    // The span is the position where an expression was expected, just after `1 `.
-    assert_difference(
-        "opener-argument-the-parser-rejects",
-        Expected::Error(ErrorKind::Syntax, "expected an expression", "", "main:1:15"),
-    );
-    assert_difference(
-        "opener-argument-php-variable",
-        Expected::Error(ErrorKind::Syntax, "expected an expression", "$", "main:1:12"),
-    );
+    assert_differences(UNPARSABLE_ARGUMENTS);
 }
 
 #[test]
 fn opener_arguments_are_checked_and_evaluated() {
-    assert_difference(
-        "opener-argument-divides-by-zero",
-        Expected::Error(ErrorKind::Render, "division by zero", "1 / 0", "main:1:14"),
-    );
-    assert_difference(
-        "opener-argument-missing-variable",
-        Expected::Error(ErrorKind::Render, "`missing`", "missing", "main:1:14"),
-    );
+    assert_differences(EVALUATED_ARGUMENTS);
 }
 
 #[test]
 fn binding_made_inside_the_block_ends_with_it() {
-    assert_difference(
-        "binding-made-inside-the-block",
-        Expected::Error(ErrorKind::Render, "`msg`", "msg", "main:1:57"),
-    );
+    assert_differences(BINDING);
 }
 
 #[test]
 fn directive_text_inside_an_echo_is_text() {
-    assert_difference(
-        "directive-text-inside-an-echo",
-        Expected::Html("<div>@endspaceless </div>\n"),
-    );
+    assert_differences(ECHO_TEXT);
 }
 
 #[test]
 fn parent_inside_the_block_is_an_error() {
-    assert_difference(
-        "parent-inside-the-block",
-        Expected::Error(
-            ErrorKind::Render,
-            "@parent is not supported inside @spaceless",
-            "@spaceless <b>x</b> @parent <i>y</i> @endspaceless",
-            "main:3:3",
-        ),
-    );
+    assert_differences(PARENT);
 }
 
 #[test]
-fn every_fixture_id_is_accounted_for_once() {
-    let all: Vec<String> = MATCHED
-        .iter()
-        .chain(std::iter::once(&DIFFERENCES))
-        .flat_map(|group| outcomes(group).into_keys())
-        .collect();
-    let unique: std::collections::BTreeSet<_> = all.iter().cloned().collect();
-    assert_eq!(all.len(), unique.len(), "a case id appears in two fixtures");
+fn registration_conflict_is_rejected() {
+    assert_differences(REGISTRATION_CONFLICT);
+}
 
-    let diverged = [
-        "unclosed-at-end",
-        "unclosed-with-text-after",
-        "nested-unclosed-inner",
-        "closed-in-the-else-branch",
-        "unopened-with-text-around",
-        "unopened-alone",
-        "opened-and-closed-in-separate-branches",
-        "opened-in-a-loop-closed-after",
-        "opened-in-each-branch-closed-after",
-        "opened-and-closed-in-included-views",
-        "crosses-a-push",
-        "crosses-a-section",
-        "break-inside",
-        "continue-inside",
-        "closer-with-arguments",
-        "closer-with-space-then-arguments",
-        "closer-empty-parentheses",
-        "opener-argument-the-parser-rejects",
-        "opener-argument-php-variable",
-        "opener-argument-divides-by-zero",
-        "opener-argument-missing-variable",
-        "binding-made-inside-the-block",
-        "directive-text-inside-an-echo",
-        "parent-inside-the-block",
-    ];
-    let mut accounted: std::collections::BTreeSet<String> = unique
-        .iter()
-        .filter(|id| outcomes(DIFFERENCES).contains_key(*id))
-        .cloned()
-        .collect();
-    for group in MATCHED {
-        accounted.extend(outcomes(group).into_keys());
+/// Runs every difference's assertion from the one table, then checks that the table and the fixtures
+/// name the same cases, each once.
+#[test]
+fn every_fixture_id_is_accounted_for_once() {
+    let mut stated: Vec<&str> = Vec::new();
+    for row in DIFFERENCE_ROWS {
+        assert_differences(row);
+        stated.extend(row.iter().map(|difference| difference.id));
     }
-    assert_eq!(accounted, unique, "a fixture case is compared by no test");
-    let stated: std::collections::BTreeSet<_> = diverged.iter().map(|id| id.to_string()).collect();
-    let in_differences: std::collections::BTreeSet<_> = outcomes(DIFFERENCES).into_keys().collect();
-    assert_eq!(stated, in_differences, "the differences without a stated result");
+    let unique: std::collections::BTreeSet<_> = stated.iter().copied().collect();
+    assert_eq!(stated.len(), unique.len(), "a difference is stated twice");
+
+    let fixture_rows = read::<OutcomeGroup>(&format!("conformance/fixtures/{DIFFERENCES}.json")).cases;
+    let differences = outcomes(DIFFERENCES);
+    assert_eq!(
+        differences.len(),
+        fixture_rows.len(),
+        "a case id appears twice in the differences fixture"
+    );
+    let fixture: std::collections::BTreeSet<String> = differences.into_keys().collect();
+    assert_eq!(
+        unique
+            .iter()
+            .map(|id| id.to_string())
+            .collect::<std::collections::BTreeSet<_>>(),
+        fixture,
+        "the differences in the fixture and in the table are not the same cases"
+    );
+
+    let mut matched = std::collections::BTreeSet::new();
+    for group in MATCHED {
+        let outcomes = outcomes(group);
+        assert_eq!(
+            outcomes.len(),
+            read::<OutcomeGroup>(&format!("conformance/fixtures/{group}.json"))
+                .cases
+                .len(),
+            "a case id appears twice in the {group} fixture"
+        );
+        for id in outcomes.into_keys() {
+            assert!(matched.insert(id), "a case id appears in two fixtures");
+        }
+    }
+    assert!(
+        matched.is_disjoint(&fixture),
+        "a case is both compared with PHP and stated as a difference"
+    );
 }

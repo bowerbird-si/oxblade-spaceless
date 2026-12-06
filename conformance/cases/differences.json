@@ -110,6 +110,11 @@
    "php_throws": "ParseError"
   },
   {
+   "id": "closer-registered-again",
+   "template": "@spaceless\n<p> </p>\n@endspaceless\n",
+   "php_registers_closer_again": true
+  },
+  {
    "id": "parent-inside-the-block",
    "template": "@extends('layout')\n@section('content')\nA @spaceless <b>x</b> @parent <i>y</i> @endspaceless Z\n@endsection\n",
    "views": {

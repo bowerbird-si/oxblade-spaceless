@@ -23,10 +23,10 @@ Check a template for the cases below. Each one is a deliberate difference.
 
 ### Unbalanced blocks
 
-In PHP, a `@spaceless` without its `@endspaceless` returns the block uncollapsed and leaves an output
-buffer open that swallows later output: the page comes out empty. A stray `@endspaceless` closes the
-view's own buffer and loses the rest of the view. Here both are template errors, reported where the
-pairing fails, both by the render and by `blade:check`.
+PHP leaves its output buffers unbalanced. A `@spaceless` without its `@endspaceless` returns the block
+uncollapsed, and what was rendered before the block stays in an open buffer. A stray `@endspaceless`
+closes a buffer it does not own, and rendering continues with the buffers unbalanced. Here both are
+template errors, reported where the pairing fails, both by the render and by `blade:check`.
 
 ### Blocks that cross a branch, loop, view or capture
 
@@ -48,9 +48,9 @@ them, then the loop exits or advances. PHP leaves a buffer open.
 ### Arguments
 
 The opener evaluates its arguments and the checker checks them, so they must be Rust expressions.
-`@spaceless($x)` and `@spaceless(1 +)` do not parse; `@spaceless(1 / 0)` and `@spaceless($missing)` fail
-to check or evaluate. PHP discards the expression without looking at it. The simplest fix is to drop the
-argument.
+`@spaceless($x)` and `@spaceless(1 +)` do not parse; `@spaceless(1 / 0)` fails the checker and the
+render; an argument that names a binding which does not exist fails the render. PHP discards the
+expression without looking at it. The simplest fix is to drop the argument.
 
 The closer takes none: `@endspaceless(1)`, `@endspaceless (1)` and `@endspaceless()` are template
 errors. Write `@endspaceless`.
@@ -84,3 +84,7 @@ evaluates echoes, so PHP has a parse error there. A template that works in PHP i
 
 Composer discovers the PHP package's provider by itself. Laravel for Rust has no package discovery: add
 `SpacelessServiceProvider` to the application's providers, or nothing is registered.
+
+PHP replaces a directive that is registered again. Here a registration whose `@endspaceless` is already
+another kind of directive is rejected, and the application fails to boot. Registering `@spaceless` again
+replaces it, as in PHP.

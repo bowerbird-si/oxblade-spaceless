@@ -1,5 +1,9 @@
 //! Register the directives on a Blade environment.
 
+// Provenance: translated from hedronium/spaceless-blade v3.0.0 (MIT), src/SpacelessBladeProvider.php,
+// whose `boot()` registers the same two directives with `Blade::directive`.
+// https://github.com/Hedronium/SpacelessBlade
+
 use oxblade::{
     engine::EnvironmentBuilder,
     error::{Error, ErrorKind, Result},
@@ -15,6 +19,9 @@ const END_DIRECTIVE: &str = "endspaceless";
 
 /// Registers `@spaceless` and `@endspaceless` on a Blade environment builder.
 ///
+/// PHP equivalent: `SpacelessBladeProvider::boot()` in hedronium/spaceless-blade, which registers the
+/// same two directives with `Blade::directive`. Here they are one block directive.
+///
 /// Everything between the two directives renders first; then the whitespace between `>` and `<` is
 /// removed from the result, as [`spaceless`] does. The block must open and close in the same template,
 /// branch, loop and capture; otherwise the template fails to compile.
@@ -22,7 +29,9 @@ const END_DIRECTIVE: &str = "endspaceless";
 /// # Errors
 ///
 /// oxblade rejects the registration when `@endspaceless` is already registered as another kind of
-/// directive, or when `@spaceless` already closes another block directive. The builder is consumed.
+/// directive, or when `@spaceless` already closes another block directive; the builder is consumed. PHP
+/// replaces a directive that is registered again. Registering these directives a second time over an
+/// earlier `@spaceless` block does replace it.
 ///
 /// ```
 /// use oxblade::engine::Environment;

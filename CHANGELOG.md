@@ -13,7 +13,3 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
   `preg_replace('/>\s+</', '><', …)` does. Registered with `blade::register` or, in a Laravel for Rust
   application, with the `SpacelessServiceProvider` from the `laravel` feature.
 - `spaceless`, the same replacement for a rendered string, with no feature enabled.
-
-### Added
-
-- The package scaffold.

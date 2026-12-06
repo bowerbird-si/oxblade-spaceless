@@ -1,8 +1,8 @@
 # oxblade-spaceless: plan
 
 Port of `hedronium/spaceless-blade` to oxblade. Linear GIN-4780. Crate and repository
-`bowerbird-si/oxblade-spaceless`, first release 0.1.0. Revision 4 after three reviews: a native block directive and the fallible package hook
-of oxblade 0.3.2, with every parity claim tied to a fixture or a named test.
+`bowerbird-si/oxblade-spaceless`, first release 0.1.0. Revision 4 after three reviews and the release audit: a native block directive and
+the fallible package hook of oxblade 0.3.2, with every parity claim tied to a fixture or a named test.
 
 ## 1. Upstream, pinned
 
@@ -59,10 +59,12 @@ the image's Composer for open security advisories; on all 103 cases it renders t
 - **Inside a block** everything of Blade keeps its meaning: `<x-slot:heading>` of an enclosing component
   is captured by that component, `@push`/`@stack`, `@once`, `@section … @endsection`, `@show`, loops and
   components render as elsewhere, and `@parent` in a section keeps its parent placeholder.
-- **Unbalanced buffers corrupt the response.** The directives are runtime buffer operations:
-  - `@spaceless` without `@endspaceless` returns the block uncollapsed, loses what was rendered before it
-    and leaves a buffer open that swallows later output.
-  - `@endspaceless` without `@spaceless` closes the view's own buffer and loses the rest of the view.
+- **Unbalanced buffers leave the response in an undefined state.** The directives are runtime buffer
+  operations:
+  - `@spaceless` without `@endspaceless` returns the block uncollapsed, and what was rendered before it
+    stays in an output buffer that is never closed.
+  - `@endspaceless` without `@spaceless` closes an output buffer it does not own; rendering continues with
+    the buffers unbalanced (the fixture records a depth of -1).
   - A block that `@break` or `@continue` leaves open does the same: `@foreach ([1] as $item) before
     @spaceless <b>x</b> <i>y</i> @break @endspaceless @endforeach after` returns
     `<b>x</b> <i>y</i>  after` and strands ` before ` in an open buffer.
@@ -192,7 +194,7 @@ after `@endspaceless`. That is a diverged row with its own fixture.
 
 Oracle: the kit's pinned image, PHP 8.4, `laravel/framework` pinned to 13.45.0 and
 hedronium/spaceless-blade v3.0.0, loaded through package discovery; the generator fails unless the
-provider was discovered and registered exactly the two directives. 105 cases in five groups. Each case
+provider was discovered and registered exactly the two directives. 106 cases in five groups. Each case
 runs in a fresh PHP process
 and a fresh Laravel CLI application with `LC_ALL=C`, a UTC timezone and a scratch `view.compiled` path
 (the provider's `boot()` resolves the compiler at boot). Views are written under a scratch location; the
@@ -201,7 +203,8 @@ view renders behind a sentinel output buffer.
 Case format, `conformance/cases/<group>.json`: `id`, `template` (PHP Blade), optional `rust` (the oxblade
 template when the expressions differ), optional `views` (other views, each with `php` and `rust` source),
 optional `data`, optional `html_data` (keys that hold trusted HTML, echoed raw in PHP and passed as `Html`
-values in Rust), optional `php_throws` (the exception class PHP must throw).
+values in Rust), optional `php_throws` (the exception class PHP must throw), optional
+`php_registers_closer_again` (PHP registers the closer a second time before rendering).
 
 Fixture output, `conformance/fixtures/<group>.json`, one entry per case with an explicit outcome:
 
@@ -242,16 +245,17 @@ Rows start `planned` and are promoted only with the tests named on them or with 
 | `directive-opener-arguments` | covered | no | a string, a number, two arguments, a space before the parentheses, an expression: each evaluated and ignored |
 | `directive-syntax` | covered | no | case, `@@`, an email whose domain starts with the directive name, a longer name, `a@spaceless`, `é@spaceless`, `@verbatim`, Blade comments, both inside a block, inside an attribute and a script string |
 | `provider-registration` | covered | yes | an app test renders through `SpacelessServiceProvider`, and `blade:check` passes the same template; the PHP fixtures come from the discovered provider |
+| `registration-conflict` | diverged | no | PHP replaces a directive registered again (`closer-registered-again`); a closer owned by another kind of directive is rejected at registration, and the application fails to boot. `@spaceless` registered again is replaced, as in PHP |
 | `package-discovery` | diverged | yes | Laravel for Rust has no package discovery: the app adds the provider |
-| `spaceless-unclosed` | diverged | no | a missing closer, or a closer in the `@else` branch that never runs: template error instead of PHP's open buffer |
-| `endspaceless-unopened` | diverged | no | template error instead of PHP's lost view |
+| `spaceless-unclosed` | diverged | no | a missing closer, or a closer in the `@else` branch that never runs: PHP leaves its buffers unbalanced; template error |
+| `endspaceless-unopened` | diverged | no | PHP closes a buffer it does not own; template error at the closer |
 | `block-across-control-flow` | diverged | no | opened in one `@if` branch and closed in another, an opener in each branch and one closer after `@endif`, or opened in a `@foreach` and closed after `@endforeach`: PHP balances the buffers; template error at the boundary |
 | `block-across-views` | diverged | no | opened in one included view, closed in another: PHP balances; template error |
 | `block-crosses-another-capture` | diverged | no | a `@push` or a section opened inside the block and closed after it: PHP balances; template error |
 | `block-exited-early` | diverged | no | `@break`/`@continue` inside: the part rendered so far is collapsed and written, then the loop continues; PHP leaves a buffer open |
 | `directive-closer-arguments` | diverged | no | `@endspaceless(1, 2)`, `@endspaceless (1)`, `@endspaceless()`: template error; PHP ignores them |
 | `directive-opener-arguments-unparsable` | diverged | no | `@spaceless(1 +)`, `@spaceless($x)`: template error; PHP ignores them |
-| `directive-opener-arguments-fail-to-check-or-evaluate` | diverged | no | `@spaceless(1 / 0)` and `@spaceless($missing)`: the checker rejects the first and the render fails on both; PHP discards the expression |
+| `directive-opener-arguments-fail-to-check-or-evaluate` | diverged | no | `@spaceless(1 / 0)` fails the checker and the render, `@spaceless(missing)` the render; PHP discards the expression |
 | `binding-inside-block` | diverged | no | a binding made with `@let` inside the block ends with the block; PHP's variable is still readable after |
 | `directive-text-inside-an-echo` | diverged | no | `{{ '@endspaceless' }}` inside a block renders as text; PHP has a parse error |
 | `parent-inside-block` | diverged | no | `@parent` written directly inside a block is a render error ("@parent is not supported inside @spaceless"); PHP keeps the placeholder. In a section nested in the block it works as in PHP |
@@ -259,15 +263,15 @@ Rows start `planned` and are promoted only with the tests named on them or with 
 The design PR lists every row with the tests and cases that will prove it. Each fixture id is accounted for
 exactly once: by the group test that compares it, or by the diverged test that states its exact HTML or
 its diagnostic (kind, message and the source span). Once those tests pass the level is `full`: 9 covered,
-13 diverged, 0 planned. Coverage is 9 of 22 rows (41%), under the tracker's bar.
+14 diverged, 0 planned. Coverage is 9 of 23 rows (39%), under the tracker's bar.
 
 ### 4.2 Differences from PHP
 
 Each `diverged` row, for the README and the migration guide:
 
-- **An unbalanced block is a template error.** PHP returns the block uncollapsed and leaves an output
-  buffer open that swallows later output, or closes the view's buffer and loses the rest of the view. The
-  port fails the render and `blade:check` at the boundary where the pairing fails.
+- **An unbalanced block is a template error.** PHP leaves its output buffers unbalanced: the block
+  comes back uncollapsed with what was rendered before it stuck in an open buffer, or a stray closer
+  closes a buffer it does not own. The port fails the render and `blade:check` at the boundary.
 - **A block is paired inside one template, one branch, one loop and one capture.** PHP pairs the buffers
   at runtime, so a block may open in one branch or view and close in another, or open before a `@push` and
   close inside it. oxblade pairs the directive where it is written: template error at the boundary.
@@ -282,6 +286,8 @@ Each `diverged` row, for the README and the migration guide:
 - **A binding made inside a block ends with it.** Declare it before the block.
 - **A directive's name inside an echo is text.** PHP has a parse error there.
 - **No package discovery.** Add `SpacelessServiceProvider` to the app's providers.
+- **A registration conflict is an error.** PHP replaces a directive registered again; a closer owned by
+  another kind of directive is rejected, and the application fails to boot.
 
 ## 5. Repository work
 

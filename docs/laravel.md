@@ -43,18 +43,20 @@ Laravel for Rust has no package discovery. Nothing is registered unless you add 
 directives:
 
 - a balanced block passes;
-- a missing `@endspaceless`, a stray `@endspaceless`, an argument on the closer, or an opener argument the
-  checker rejects is reported like any other template error.
+- a missing `@endspaceless`, a stray `@endspaceless`, an argument on the closer, or an opener argument
+  the checker rejects, such as `@spaceless(1 / 0)`, is reported like any other template error;
+- an opener argument the checker cannot check, such as a name with no binding in a view without a model,
+  is reported as unchecked and fails at render.
 
 A block that opens in one `@if` branch, loop, view or capture and closes outside it is a template error
 too. See [Blade inside a block](spaceless.md#blade-inside-a-block).
 
 ## Name conflicts
 
-The provider registers `@spaceless` and `@endspaceless` with the application's Blade engine. If another
-registration already owns one of the two names, oxblade rejects the registration and the application
-fails to boot with oxblade's message.
+PHP replaces a directive that is registered again. Here, when another registration already owns
+`@endspaceless` as another kind of directive, oxblade rejects the registration and the application fails
+to boot with oxblade's message. A second registration of `@spaceless` replaces the first, as in PHP.
 
-Outside Laravel, `oxblade_spaceless::blade::register` returns oxblade's error instead: it
-fails when `@endspaceless` is already registered as another kind of directive, or when `@spaceless`
+Outside Laravel, `oxblade_spaceless::blade::register` returns oxblade's error instead of failing boot.
+It fails when `@endspaceless` is already registered as another kind of directive, or when `@spaceless`
 already closes another block directive.

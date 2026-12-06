@@ -103,6 +103,10 @@ $write = static function (string $name, string $source) use ($scratch): void {
 foreach ($case['views'] ?? [] as $name => $sources) {
     $write((string) $name, $sources['php']);
 }
+if ($case['php_registers_closer_again'] ?? false) {
+    // Blade's custom directives are a map: registering a name again replaces the earlier handler.
+    Blade::directive('endspaceless', static fn () => "<?php echo preg_replace('/>\\s+</', '><', ob_get_clean()); ?>");
+}
 $write('main', $case['template']);
 View::addLocation($scratch . '/views');
 

@@ -33,6 +33,7 @@ the scratch directory and `main` renders behind a sentinel output buffer.
 | `data` | The view data, the same JSON for both sides |
 | `html_data` | Keys of `data` that hold trusted HTML: echoed raw in PHP, passed as `Html` values in Rust |
 | `php_throws` | The exception class PHP must throw while rendering the case |
+| `php_registers_closer_again` | PHP registers `endspaceless` once more before rendering, as a second package might |
 
 Groups: `block`, `whitespace`, `rendered` and `directives` hold cases the port matches. `differences`
 holds the cases where the port deliberately differs; the Rust expectations for them are in

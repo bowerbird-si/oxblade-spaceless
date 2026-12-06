@@ -1,8 +1,15 @@
 //! The replacement `@endspaceless` applies to a rendered block.
 
+// Provenance: translated from hedronium/spaceless-blade v3.0.0 (MIT), src/SpacelessBladeProvider.php,
+// the `preg_replace('/>\s+</', '><', ob_get_clean())` of its `endspaceless` directive.
+// https://github.com/Hedronium/SpacelessBlade
+
 use std::borrow::Cow;
 
-/// Removes the whitespace between `>` and `<`, as `@endspaceless` does in hedronium/spaceless-blade.
+/// Removes the whitespace between `>` and `<`.
+///
+/// PHP equivalent: the `@endspaceless` directive of hedronium/spaceless-blade, whose
+/// `preg_replace('/>\s+</', '><', ob_get_clean())` this reproduces on a rendered string.
 ///
 /// PHP's `preg_replace('/>\s+</', '><', $html)`: a `>` followed by one or more of tab, newline, vertical
 /// tab, form feed, carriage return or space, then a `<`, found from left to right without overlap. A
