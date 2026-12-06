@@ -22,8 +22,7 @@ renders:
 ```
 
 The crate's tests compare its output with the PHP package's, byte for byte, on cases that PHP itself
-renders. The deliberate differences are in [Migrating from PHP](migrating-from-php.md). The package is
-in development and not released yet.
+renders. The deliberate differences are in [Migrating from PHP](migrating-from-php.md).
 
 | If you want to… | Read |
 | --- | --- |

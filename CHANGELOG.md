@@ -6,12 +6,16 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-06
+
+First alpha release.
+
 ### Added
 
 - `@spaceless` and `@endspaceless` for oxblade, a Rust port of hedronium/spaceless-blade v3.0.0: the
   whitespace between `>` and `<` is removed from the rendered block, as PHP's
   `preg_replace('/>\s+</', '><', …)` does. Registered with `blade::register` or, in a Laravel for Rust
-  application, with the `SpacelessServiceProvider` from the `laravel` feature.
+  application, with the `SpacelessServiceProvider` from the `laravel` feature. Requires oxblade 0.3.2.
 - `spaceless`, the same replacement for a rendered string, with no feature enabled.
 - 124 conformance cases rendered by PHP itself in the pinned image. `parity.toml` lists 25 abilities of
   the PHP package: 9 are covered by tests and 16 are deliberate differences, each in the README's
@@ -19,11 +23,10 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ### Fixed
 
-- The parity evidence was corrected before the first release: a second registration of the closer is
-  recorded with a handler that behaves differently, a closer shared with another block and an unclosed
-  parenthesis after either directive are recorded differences, and the tests read every difference from
-  one table. Comments next to a directive are recorded as a difference too (bowerbird-si/oxblade#115):
-  PHP removes a comment and joins the text around it before it looks for directives and their newlines,
-  oxblade does not.
-  Blade's own compiler replaces the first textual occurrence of a directive rather than the one it
-  matched (laravel/framework#62792); the guide says so.
+- The parity evidence was corrected before the first release. The tests read every difference from one
+  table. A second registration of the closer is recorded with a handler that behaves differently; a
+  closer shared with another block, an unclosed parenthesis after either directive, and comments that
+  touch a directive are recorded differences (bowerbird-si/oxblade#115): PHP removes a comment and
+  joins the text around it before it looks for directives and their newlines, oxblade does not. Blade's
+  own compiler replaces the first textual occurrence of a directive rather than the one it matched
+  (laravel/framework#62792); the guide says so.

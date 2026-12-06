@@ -4,11 +4,11 @@ This page shows how to add oxblade-spaceless to a project, render a first templa
 
 ## Install
 
-The crate is not released yet, so depend on the repository. Add oxblade for the engine:
+Add the crate and oxblade for the engine:
 
 ```toml
 [dependencies]
-oxblade-spaceless = { git = "https://github.com/bowerbird-si/oxblade-spaceless" }
+oxblade-spaceless = "0.1"
 oxblade = "0.3"
 serde_json = "1"
 ```

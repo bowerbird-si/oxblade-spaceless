@@ -8,7 +8,7 @@ Turn on the crate's `laravel` feature, and add oxblade-laravel and Laravel for R
 
 ```toml
 [dependencies]
-oxblade-spaceless = { git = "https://github.com/bowerbird-si/oxblade-spaceless", features = ["laravel"] }
+oxblade-spaceless = { version = "0.1", features = ["laravel"] }
 oxblade-laravel = "0.3"
 laravel-rust = { version = "0.2", default-features = false }
 ```
