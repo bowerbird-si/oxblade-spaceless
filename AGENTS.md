@@ -2,7 +2,7 @@
 
 Remove whitespace between HTML tags with the @spaceless directive for oxblade.
 
-This package follows the bowerbird-si [package standards](https://github.com/bowerbird-si/package-kit/blob/caa7e94f0eff7903ef247fd3ba513eab726ab62f/STANDARDS.md)
+This package follows the bowerbird-si [package standards](https://github.com/bowerbird-si/package-kit/blob/046431d9881ecb6df5c1f49927120ac78da2af93/STANDARDS.md)
 at the kit commit pinned in `kit.toml`. The skills in `.agents/skills/` teach the workflows; read the
 matching one before you start:
 
