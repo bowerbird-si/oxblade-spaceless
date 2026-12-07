@@ -69,3 +69,8 @@ its own handler.
 
 Outside Laravel, `oxblade_spaceless::blade::register` returns oxblade's error instead of failing boot,
 in the same three cases.
+
+## Next steps
+
+- Copy full app and testing recipes from the [Cookbook](cookbook.md).
+- Diagnose boot conflicts, `blade:check` failures and render errors in [Troubleshooting](troubleshooting.md).

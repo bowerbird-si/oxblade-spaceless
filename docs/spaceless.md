@@ -238,3 +238,9 @@ The body renders in a child scope. A binding made inside the block with `@let` i
 - Around inline text, where the space between two elements is the space between two words.
 - Around a block that you need to open in one branch, loop, view or capture and close in another: that is
   a template error here.
+
+## Next steps
+
+- Copy worked templates and Rust setup examples from the [Cookbook](cookbook.md).
+- Compare every PHP behavior in [Migrating from PHP](migrating-from-php.md).
+- Diagnose common template, scope and limit errors in [Troubleshooting](troubleshooting.md).

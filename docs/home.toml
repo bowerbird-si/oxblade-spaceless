@@ -1,0 +1,91 @@
+# The package's home page on oss.bowerbird.si (the docs site reads it at a pinned commit). The docs overview is
+# docs/index.md. Keep the claims in step with the README; every example here is checked against it.
+
+tagline = "Remove whitespace between HTML tags with @spaceless in oxblade and Laravel for Rust."
+lead = "Rust port of hedronium/spaceless-blade v3.0.0, verified byte for byte against 124 PHP-generated fixtures. Renders everything between @spaceless and @endspaceless, then collapses `>` whitespace `<` into `><` in one linear pass with zero unsafe code."
+install = "cargo add oxblade-spaceless"
+
+[[feature]]
+title = "PHP is the oracle"
+text = "124 fixtures are rendered by hedronium/spaceless-blade v3.0.0 on Laravel 13.45 and compared byte for byte. Every deliberate difference is listed in `parity.toml` with its reason."
+
+[[feature]]
+title = "Exact six-byte whitespace scan"
+text = "Matches PHP `preg_replace('/>\\s+</', '><', ...)` over tab, newline, vertical tab, form feed, carriage return and space, preserving `&nbsp;` and non-ASCII spaces."
+
+[[feature]]
+title = "Compile-time block safety"
+text = "Pairs `@spaceless` and `@endspaceless` structurally at compile time and in `blade:check`, reporting unbalanced blocks or cross-branch opens as template errors instead of leaking output buffers."
+
+[[feature]]
+title = "Laravel for Rust provider"
+text = "Enable the optional `laravel` feature and register `SpacelessServiceProvider` next to `BladeServiceProvider` so every `.blade.html` view and `blade:check` sees both directives."
+
+[[feature]]
+title = "Feature-free string helper"
+text = "Call `oxblade_spaceless::spaceless(html)` directly with `default-features = false`. Returns `Cow<'_, str>`, borrowing unchanged HTML and copying once only when whitespace collapses."
+
+[[feature]]
+title = "Bounded and unsafe-free"
+text = "Single left-to-right pass with `#![forbid(unsafe_code)]` and full oxblade `Limits::output` budget accounting across nested blocks."
+
+[[example]]
+title = "In an oxblade template"
+text = "Render the block first, then collapse every `>` whitespace `<` into `><`."
+lang = "blade"
+code = """
+@spaceless
+<nav>
+    <a href="/">Home</a>
+    <a href="/about">About</a>
+</nav>
+@endspaceless
+"""
+
+[[example]]
+title = "Standalone oxblade"
+text = "Register `@spaceless` and `@endspaceless` on an `oxblade::engine::EnvironmentBuilder`."
+lang = "rust"
+code = """
+use oxblade::engine::Environment;
+use oxblade::loader::MemoryLoader;
+
+let views = MemoryLoader::new().view(
+    "page",
+    "@spaceless\n<nav>\n    <a href=\"/\">Home</a>\n    <a href=\"/about\">About</a>\n</nav>\n@endspaceless\n",
+);
+let env = oxblade_spaceless::blade::register(Environment::builder(views))?.build();
+assert_eq!(
+    env.render_json("page", &serde_json::json!({}))?,
+    "<nav><a href=\"/\">Home</a><a href=\"/about\">About</a></nav>\n"
+);
+"""
+
+[[example]]
+title = "Laravel for Rust"
+text = "Enable `features = [\"laravel\"]` and add `SpacelessServiceProvider` alongside `BladeServiceProvider`."
+lang = "rust"
+code = """
+use oxblade_laravel::{BladeEngine, BladeServiceProvider};
+use oxblade_spaceless::laravel::SpacelessServiceProvider;
+
+let app = laravel::Application::configure()
+    .with_providers(|providers| {
+        providers.add(SpacelessServiceProvider);
+        providers.add(BladeServiceProvider::new(|_| BladeEngine::new()));
+    })
+    .create();
+"""
+
+[[example]]
+title = "Without a template"
+text = "Apply the exact same replacement directly to a rendered HTML string (works with `default-features = false`)."
+lang = "rust"
+code = """
+use oxblade_spaceless::spaceless;
+
+assert_eq!(
+    spaceless("<div>\n  <b>a</b> <i>b</i>\n</div>\n"),
+    "<div><b>a</b><i>b</i></div>\n"
+);
+"""

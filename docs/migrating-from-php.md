@@ -118,3 +118,9 @@ PHP replaces a directive that is registered again, whatever its kind. Here a reg
 and the application fails to boot, when `@endspaceless` is already another directive, when `@spaceless`
 already closes another block directive, or when `@spaceless` belongs to a region. Registering
 `@spaceless` over an earlier inline, function or block directive replaces it, as in PHP.
+
+## Next steps
+
+- Review exact whitespace rules in [The @spaceless directive](spaceless.md).
+- Copy tested Rust and Blade patterns from the [Cookbook](cookbook.md).
+- Look up error messages and fixes in [Troubleshooting](troubleshooting.md).

@@ -24,11 +24,30 @@ renders:
 The crate's tests compare its output with the PHP package's, byte for byte, on cases that PHP itself
 renders. The deliberate differences are in [Migrating from PHP](migrating-from-php.md).
 
+## Start
+
 | If you want to… | Read |
 | --- | --- |
-| Install the package and use it for the first time | [Getting started](getting-started.md) |
-| Know exactly what the directive removes and keeps | [The @spaceless directive](spaceless.md) |
-| Use it in a Laravel for Rust application | [Laravel for Rust](laravel.md) |
-| Find the Rust equivalent of a PHP call | [Migrating from PHP](migrating-from-php.md) |
+| Install the crate, register the directives and run a first render | [Getting started](getting-started.md) |
+
+## Guides
+
+| If you want to… | Read |
+| --- | --- |
+| Know exactly which whitespace is removed, what stays and when not to use `@spaceless` | [The @spaceless directive](spaceless.md) |
+| Register `SpacelessServiceProvider` in Laravel for Rust and run `blade:check` | [Laravel for Rust](laravel.md) |
+
+## Cookbook
+
+| If you want to… | Read |
+| --- | --- |
+| Copy tested recipes for standalone oxblade, Laravel, `spaceless()`, loops, inline tags and `Limits::output` | [Cookbook](cookbook.md) |
+
+## Reference and migration
+
+| If you want to… | Read |
+| --- | --- |
+| Fix directive conflicts, `@parent` or `@let` scope errors, lost inline spaces and output limits | [Troubleshooting](troubleshooting.md) |
+| Move a template from PHP `hedronium/spaceless-blade` to oxblade | [Migrating from PHP](migrating-from-php.md) |
 
 Community package, not affiliated with Laravel.

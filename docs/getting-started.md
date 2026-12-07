@@ -80,4 +80,6 @@ It returns a `std::borrow::Cow<'_, str>`: borrowed when nothing matches, copied 
 
 - [The @spaceless directive](spaceless.md): exactly which whitespace goes, and when not to use it.
 - [Laravel for Rust](laravel.md): the service provider and `blade:check`.
+- [Cookbook](cookbook.md): worked recipes for oxblade, Laravel, `spaceless()`, loops, inline markup and limits.
 - [Migrating from PHP](migrating-from-php.md): what changes when a template moves from Laravel.
+- [Troubleshooting](troubleshooting.md): directive conflicts, `@parent`, `@let` scope, inline spaces and output limits.
