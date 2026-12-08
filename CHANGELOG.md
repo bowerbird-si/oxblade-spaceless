@@ -6,6 +6,33 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-08
+
+### Changed
+
+- **Breaking:** The `blade` and `laravel` features now require `oxblade` 0.4 and `oxblade-laravel` 0.4,
+  replacing 0.3.2. With oxblade 0.4, Blade comments touching directives, escapes, and opener argument
+  lists are stripped to match Laravel's Blade compiler.
+
+### Migration from 0.1
+
+Update your application's direct `oxblade` and `oxblade-laravel` dependencies to `"0.4"`, and replace
+struct literals for `Limits`, `Options`, `RequestContext`, or `Checker` with their fluent builders:
+
+Before:
+
+```rust
+let limits = Limits { output, ..Limits::default() };
+let options = Options { limits, ..Options::default() };
+```
+
+After:
+
+```rust
+let limits = Limits::default().with_output(output);
+let options = Options::default().with_limits(limits);
+```
+
 ## [0.1.0] - 2026-12-06
 
 First alpha release.
