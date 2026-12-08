@@ -10,15 +10,10 @@ use oxblade::{
 };
 
 fn render(template: &str, output: usize) -> Result<String> {
-    let limits = Limits {
-        output,
-        ..Limits::default()
-    };
+    let limits = Limits::default().with_output(output);
     let env = oxblade_spaceless::blade::register(
-        Environment::builder(MemoryLoader::new().view("page", template)).options(Options {
-            limits,
-            ..Options::default()
-        }),
+        Environment::builder(MemoryLoader::new().view("page", template))
+            .options(Options::default().with_limits(limits)),
     )
     .expect("the directive names are free")
     .build();

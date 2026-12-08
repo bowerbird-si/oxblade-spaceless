@@ -178,7 +178,7 @@ id = "directive-after-comment"
 upstream = "BladeCompiler: comments are removed and the text around them joined before directives and their newlines are found"
 status = "diverged"
 core = false
-reason = "PHP removes Blade comments and joins the text around them before it looks for directives and their newlines. A directive directly after a comment is text there when a letter precedes the comment, and a block can be left open. A comment inside a directive name or between the two @ of an escape disappears. When a lone \r precedes the comment and a \n follows it, PHP joins the two into one line ending and drops it, where oxblade keeps the \n. A comment inside an argument list is removed in PHP, where oxblade reports a syntax error. Keep comments on their own line, with whole line endings around them, and out of argument lists, and both agree."
+reason = "oxblade 0.4 matches PHP's Blade comment stripping around directives, escapes, and opener argument lists. The remaining differences are that comments leaving an unbalanced block produce a template error (where PHP leaves buffers open or closes an unowned buffer), closer arguments are rejected even after a comment, and when a lone \r precedes a comment and a \n follows it, PHP joins the two into one line ending and drops it where oxblade keeps the \n."
 tests = [
   "crates/oxblade-spaceless/tests/conformance.rs::a_directive_after_a_comment_is_recognised",
   "conformance/cases/differences.json#directive-after-a-comment",

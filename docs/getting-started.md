@@ -8,12 +8,12 @@ Add the crate and oxblade for the engine:
 
 ```toml
 [dependencies]
-oxblade-spaceless = "0.1"
-oxblade = "0.3"
+oxblade-spaceless = "0.2"
+oxblade = "0.4"
 serde_json = "1"
 ```
 
-The crate needs `oxblade` 0.3.2 or later in the 0.3 series, Rust edition 2024 and Rust 1.99 or later.
+The crate needs `oxblade` 0.4, Rust edition 2024 and Rust 1.99 or later.
 `serde_json` is only there for the example's empty data.
 
 ## First render

@@ -368,23 +368,25 @@ const SHARED_CLOSER: &[Difference] = &[
     },
 ];
 
-/// Laravel removes Blade comments before it looks for directives and joins the text around them, so an
-/// `@` after a comment is seen after the letter before it, a comment inside a directive name or an
-/// escape vanishes, and a comment after a directive leaves its newline in place. oxblade sees the
-/// comment's closing braces, keeps the pieces apart, and reads the argument list around a comment.
+/// Laravel removes Blade comments before it looks for directives and joins the text around them.
+/// oxblade 0.4 matches that comment stripping for directives, escapes, and opener arguments; the
+/// remaining differences here are that unbalanced blocks are template errors (where PHP leaves
+/// buffers open or closes an unowned buffer), closer arguments are rejected, and a lone `\r` before
+/// a comment is not joined with a `\n` after it.
 const AFTER_COMMENT: &[Difference] = &[
     // The carriage return before the comment and the line feed after it are one newline in PHP.
     Difference {
         id: "comment-between-closer-and-its-cr-lf",
         expected: Expected::Html("<p></p>\nX"),
     },
+    // Matches PHP in oxblade 0.4.
     Difference {
         id: "comment-inside-opener-arguments",
-        expected: Expected::Error(ErrorKind::Syntax, "unexpected token `{`", "{", "main:1:16"),
+        expected: Expected::Html("A <p></p>"),
     },
     Difference {
         id: "comment-at-the-end-of-opener-arguments",
-        expected: Expected::Error(ErrorKind::Syntax, "unexpected token `{`", "{", "main:1:14"),
+        expected: Expected::Html("<p></p>"),
     },
     Difference {
         id: "comment-inside-closer-arguments",
@@ -395,50 +397,67 @@ const AFTER_COMMENT: &[Difference] = &[
             "main:1:48",
         ),
     },
+    // Opener after word character is text in both PHP and oxblade 0.4; oxblade rejects the stray closer.
     Difference {
         id: "multiline-comment-before-the-opener",
-        expected: Expected::Html("a<p></p>"),
-    },
-    Difference {
-        id: "comment-between-the-directives",
-        expected: Expected::Html(""),
-    },
-    Difference {
-        id: "comment-splitting-the-opener",
         expected: Expected::Error(
             ErrorKind::Parse,
             "unexpected directive @endspaceless",
             "@endspaceless",
-            "main:1:35",
+            "main:3:23",
         ),
+    },
+    // Closer directly after @spaceless is text in both; oxblade rejects the unclosed block.
+    Difference {
+        id: "comment-between-the-directives",
+        expected: Expected::Error(ErrorKind::Parse, "expected @endspaceless", "", "main:1:38"),
+    },
+    // Matches PHP in oxblade 0.4.
+    Difference {
+        id: "comment-splitting-the-opener",
+        expected: Expected::Html("<p></p>"),
     },
     Difference {
         id: "comment-joining-an-escape",
-        expected: Expected::Error(ErrorKind::Parse, "expected @endspaceless", "", "main:1:36"),
+        expected: Expected::Html("@spaceless<p> </p>"),
     },
     Difference {
         id: "comment-splitting-the-closer",
-        expected: Expected::Error(ErrorKind::Parse, "expected @endspaceless", "", "main:1:48"),
+        expected: Expected::Html("<p></p>"),
     },
     Difference {
         id: "comment-splitting-both",
-        expected: Expected::Html("@spaceless<p> </p>@endspaceless"),
+        expected: Expected::Html("<p></p>"),
     },
+    // Escaped opener leaves the closer unmatched; oxblade reports a parse error where PHP has buffers = -1.
     Difference {
         id: "comment-joining-an-escape-block",
-        expected: Expected::Html("@<p></p>"),
+        expected: Expected::Error(
+            ErrorKind::Parse,
+            "unexpected directive @endspaceless",
+            "@endspaceless",
+            "main:1:36",
+        ),
     },
+    // Matches PHP in oxblade 0.4.
     Difference {
         id: "directive-after-a-comment",
-        expected: Expected::Html("a<p></p>b"),
+        expected: Expected::Html("a@spaceless<p> </p>b@endspaceless"),
     },
+    // Closer after word character is text in both; oxblade rejects the unclosed block.
     Difference {
         id: "closer-after-a-comment",
-        expected: Expected::Html("<p></p>b"),
+        expected: Expected::Error(ErrorKind::Parse, "expected @endspaceless", "", "main:1:49"),
     },
+    // Opener after word character is text in both; oxblade rejects the stray closer.
     Difference {
         id: "opener-after-a-comment",
-        expected: Expected::Html("a<p></p>"),
+        expected: Expected::Error(
+            ErrorKind::Parse,
+            "unexpected directive @endspaceless",
+            "@endspaceless",
+            "main:1:36",
+        ),
     },
 ];
 

@@ -20,8 +20,8 @@ blade = ["dep:oxblade"]
 laravel = ["blade", "dep:oxblade-laravel", "dep:laravel-rust"]
 
 [dependencies]
-oxblade = { version = "0.3.2", optional = true }
-oxblade-laravel = { version = "0.3.2", optional = true }
+oxblade = { version = "0.4", optional = true }
+oxblade-laravel = { version = "0.4", optional = true }
 laravel-rust = { version = "0.2", default-features = false, optional = true }
 
 [dev-dependencies]

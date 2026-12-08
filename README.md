@@ -10,8 +10,8 @@ Rust port of [`hedronium/spaceless-blade`](https://github.com/Hedronium/Spaceles
 
 ```toml
 [dependencies]
-oxblade-spaceless = "0.1"
-oxblade = "0.3"
+oxblade-spaceless = "0.2"
+oxblade = "0.4"
 serde_json = "1"
 ```
 
@@ -102,15 +102,13 @@ Every deliberate difference is listed here, with its reason.
 10. **Blocks that share a closer keep their own handlers.** PHP keeps one handler per directive name,
     whoever registered last. A second block directive that closes with `@endspaceless` takes that closer
     over, or has its own closer taken over. Here both blocks work as registered.
-11. **A comment that touches a directive is read differently.** PHP removes Blade comments and joins
-    the text around them before it looks for directives and their newlines; oxblade does not. So, in
-    PHP, `b{{-- note --}}@endspaceless` is text and the block stays open, `@space{{-- note --}}less`
-    is the directive, `@{{-- note --}}@spaceless` is an escaped `@` followed by text, and a comment
-    inside an argument list simply disappears. oxblade treats the first as a directive, sees broken
-    pieces in the next two and reports a syntax error inside an argument list. One newline case
-    differs too: in `@endspaceless\r{{-- note --}}\n` PHP joins the two newlines and drops them,
-    and oxblade keeps the `\n`. Keep comments on their own line, with whole line endings around
-    them, and never inside an argument list; then both agree.
+11. **A comment that touches a directive.** oxblade 0.4 strips Blade comments before matching
+    directives, escapes, and opener argument lists just as PHP does. Where stripping a comment leaves
+    an unbalanced block (for example `b{{-- note --}}@endspaceless` or `a{{-- note --}}@spaceless`),
+    oxblade reports a template error instead of leaving PHP's output buffers unbalanced; closer
+    arguments after a comment are still rejected; and in `@endspaceless\r{{-- note --}}\n`, PHP joins
+    the split line ending and drops it while oxblade keeps the `\n`. Keep comments on their own line
+    with whole line endings around them, and both agree.
 
 ## Installation and configuration
 
@@ -118,8 +116,8 @@ Add the crate and the engine:
 
 ```toml
 [dependencies]
-oxblade-spaceless = "0.1"
-oxblade = "0.3"
+oxblade-spaceless = "0.2"
+oxblade = "0.4"
 ```
 
 Then call `oxblade_spaceless::blade::register` on your `oxblade::engine::EnvironmentBuilder`, as the
@@ -130,8 +128,8 @@ In a Laravel for Rust application, turn on the `laravel` feature:
 
 ```toml
 [dependencies]
-oxblade-spaceless = { version = "0.1", features = ["laravel"] }
-oxblade-laravel = "0.3"
+oxblade-spaceless = { version = "0.2", features = ["laravel"] }
+oxblade-laravel = "0.4"
 laravel-rust = { version = "0.2", default-features = false }
 ```
 
@@ -170,8 +168,7 @@ setup, and how to move a template from PHP.
 | `oxblade-spaceless` | `laravel-rust` 0.2 | 0.2.0 | 0.2.0 | 1.99 |
 <!-- /kit:compatibility -->
 
-It needs `oxblade` 0.3.2 or later in the 0.3 series and, with the `laravel` feature, `oxblade-laravel`
-0.3.2 or later. Rust edition 2024.
+It needs `oxblade` 0.4 and, with the `laravel` feature, `oxblade-laravel` 0.4. Rust edition 2024.
 
 <!-- kit:counts -->
 44 tests · 124 PHP fixtures (counted by `kit readme`)
@@ -197,6 +194,6 @@ Its licence notice is in [NOTICE](NOTICE). Built on [oxblade](https://github.com
 
 ## Status and licence
 
-Version 0.1.0 is the current alpha release. Maintenance is active. See the [MIT licence](LICENSE).
+Version 0.2.0 is the current alpha release. Maintenance is active. See the [MIT licence](LICENSE).
 
 Community package, not affiliated with Laravel.
