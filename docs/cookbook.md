@@ -26,7 +26,7 @@ fn render_nav() -> oxblade::error::Result<String> {
 
 ## 2. Laravel for Rust app with `blade:check`
 
-Enable the `laravel` feature in `Cargo.toml` (`oxblade-spaceless = { version = "0.3", features = ["laravel"] }`) and add `SpacelessServiceProvider` next to `BladeServiceProvider`:
+Enable the `laravel` feature in `Cargo.toml` (`oxblade-spaceless = { version = "0.4", features = ["laravel"] }`) and add `SpacelessServiceProvider` next to `BladeServiceProvider`:
 
 ```rust
 use laravel::{Application, testing::MakesConsoleRequests, view::view};
