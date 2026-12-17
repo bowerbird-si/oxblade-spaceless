@@ -10,8 +10,8 @@ Rust port of [`hedronium/spaceless-blade`](https://github.com/Hedronium/Spaceles
 
 ```toml
 [dependencies]
-oxblade-spaceless = "0.4"
-oxblade = "0.6"
+oxblade-spaceless = "0.5"
+oxblade = "0.7"
 serde_json = "1"
 ```
 
@@ -116,8 +116,8 @@ Add the crate and the engine:
 
 ```toml
 [dependencies]
-oxblade-spaceless = "0.4"
-oxblade = "0.6"
+oxblade-spaceless = "0.5"
+oxblade = "0.7"
 ```
 
 Then call `oxblade_spaceless::blade::register` on your `oxblade::engine::EnvironmentBuilder`, as the
@@ -128,9 +128,9 @@ In a Laravel for Rust application, turn on the `laravel` feature:
 
 ```toml
 [dependencies]
-oxblade-spaceless = { version = "0.4", features = ["laravel"] }
-oxblade-laravel = "0.6"
-laravel-rust = { version = "0.3", default-features = false }
+oxblade-spaceless = { version = "0.5", features = ["laravel"] }
+oxblade-laravel = "0.7"
+laravel-rust = { version = "0.4", default-features = false }
 ```
 
 and add the provider next to oxblade-laravel's:
@@ -165,10 +165,10 @@ setup, and how to move a template from PHP.
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `oxblade-spaceless` | `laravel-rust` 0.3 | 0.3.0 | 0.3.0 | 1.99 |
+| `oxblade-spaceless` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
 <!-- /kit:compatibility -->
 
-It needs `oxblade` 0.6 and, with the `laravel` feature, `oxblade-laravel` 0.6 and `laravel-rust` 0.3. Rust edition 2024.
+It needs `oxblade` 0.7 and, with the `laravel` feature, `oxblade-laravel` 0.6 and `laravel-rust` 0.4. Rust edition 2024.
 
 <!-- kit:counts -->
 44 tests · 124 PHP fixtures (counted by `kit readme`)
