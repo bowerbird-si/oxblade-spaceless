@@ -1,7 +1,7 @@
 # oxblade-spaceless
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/oxblade-spaceless/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/oxblade-spaceless/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/oxblade-spaceless?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/oxblade-spaceless) [![docs.rs](https://img.shields.io/docsrs/oxblade-spaceless?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/oxblade-spaceless) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20124%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/bowerbird-si/oxblade-spaceless/blob/main/crates/oxblade-spaceless/src/lib.rs)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/oxblade-spaceless/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/oxblade-spaceless/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/oxblade-spaceless?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/oxblade-spaceless) [![docs.rs](https://img.shields.io/docsrs/oxblade-spaceless?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/oxblade-spaceless) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20124%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/bowerbird-si/oxblade-spaceless/blob/main/crates/oxblade-spaceless/src/lib.rs) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
 <!-- /kit:badges -->
 
 Rust port of [`hedronium/spaceless-blade`](https://github.com/Hedronium/SpacelessBlade): the `@spaceless` and `@endspaceless` Blade directives for [oxblade](https://github.com/bowerbird-si/oxblade), the Blade template engine for Laravel for Rust. Everything between the two directives renders first; then every `>` followed by whitespace and a `<` loses that whitespace, so `>` whitespace `<` becomes `><`. It is for templates that move from Laravel's Blade to oxblade and use `@spaceless`, and gives the same output as the PHP package, checked against cases that PHP itself renders.
@@ -10,8 +10,8 @@ Rust port of [`hedronium/spaceless-blade`](https://github.com/Hedronium/Spaceles
 
 ```toml
 [dependencies]
-oxblade-spaceless = "0.5"
-oxblade = "0.7"
+oxblade-spaceless = "0.6"
+oxblade = "0.8"
 serde_json = "1"
 ```
 
@@ -116,8 +116,8 @@ Add the crate and the engine:
 
 ```toml
 [dependencies]
-oxblade-spaceless = "0.5"
-oxblade = "0.7"
+oxblade-spaceless = "0.6"
+oxblade = "0.8"
 ```
 
 Then call `oxblade_spaceless::blade::register` on your `oxblade::engine::EnvironmentBuilder`, as the
@@ -128,9 +128,9 @@ In a Laravel for Rust application, turn on the `laravel` feature:
 
 ```toml
 [dependencies]
-oxblade-spaceless = { version = "0.5", features = ["laravel"] }
-oxblade-laravel = "0.7"
-laravel-rust = { version = "0.4", default-features = false }
+oxblade-spaceless = { version = "0.6", features = ["laravel"] }
+oxblade-laravel = "0.8"
+laravel-rust = { version = "0.5", default-features = false }
 ```
 
 and add the provider next to oxblade-laravel's:
@@ -165,10 +165,10 @@ setup, and how to move a template from PHP.
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `oxblade-spaceless` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
+| `oxblade-spaceless` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
 <!-- /kit:compatibility -->
 
-It needs `oxblade` 0.7 and, with the `laravel` feature, `oxblade-laravel` 0.6 and `laravel-rust` 0.4. Rust edition 2024.
+It needs `oxblade` 0.8 and, with the `laravel` feature, `oxblade-laravel` 0.8 and `laravel-rust` 0.5. Rust edition 2024.
 
 <!-- kit:counts -->
 44 tests · 124 PHP fixtures (counted by `kit readme`)
