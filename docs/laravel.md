@@ -8,13 +8,13 @@ Turn on the crate's `laravel` feature, and add oxblade-laravel and Laravel for R
 
 ```toml
 [dependencies]
-oxblade-spaceless = { version = "0.6", features = ["laravel"] }
-oxblade-laravel = "0.8"
-laravel-rust = { version = "0.5", default-features = false }
+oxblade-spaceless = { version = "0.7", features = ["laravel"] }
+oxblade-laravel = "0.9"
+laravel-rust = { version = "0.7", default-features = false }
 ```
 
-The `laravel` feature turns on the `blade` feature too. It needs `oxblade-laravel` 0.8 and
-`laravel-rust` 0.5.
+The `laravel` feature turns on the `blade` feature too. It needs `oxblade-laravel` 0.9 and
+`laravel-rust` 0.7.
 
 ## The service provider
 
